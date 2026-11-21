@@ -1,0 +1,4 @@
+state of Fig. 5 (excess J2 1.14e-5, CMB 450 m, elastic support), excess equatorial minus polar radius:
+  surface (material)          303.7 m
+  geoid (1.5 a Delta J2)      108.9 m
+  surface minus geoid         194.7 m   (Holdt et al. 2022 residual topography: 100 +- 250 m)

@@ -1,0 +1,100 @@
+{
+ "id": "20261121T124021-viscous_s1_diurnal-7313",
+ "status": "ok",
+ "purpose": "Table S1: viscous limit at Q1, O1, OO1 (exact frequencies, two delta triplets) vs slipping core",
+ "script": "scripts/viscous_s1_diurnal.py",
+ "command": "python scripts/viscous_s1_diurnal.py",
+ "params": {
+  "triplets": [
+   [
+    1000.0,
+    750.0,
+    500.0
+   ],
+   [
+    1250.0,
+    1000.0,
+    750.0
+   ]
+  ],
+  "K_corr": 12
+ },
+ "git": {
+  "commit": "b5f2e93845a80f11b2bab5e1d18aba68417908c3",
+  "dirty": [
+   "CHANGELOG.md",
+   "docs/manual/earthtides_manual_v1.1.md",
+   "examples/ex7/nonhydrostatic.out",
+   "paper_pepi/main_v4.tex",
+   "paper_pepi/make_table_anelastic.py",
+   "paper_pepi/make_table_recommended.py",
+   "paper_pepi/references.bib",
+   "paper_pepi/supplement_v4.tex",
+   "paper_pepi/table4.tex",
+   "paper_pepi/tableS_viscous.tex",
+   "paper_pepi/table_anelastic.tex",
+   "paper_pepi/table_recommended.tex",
+   "results/LEDGER.jsonl",
+   "results/figure_same_period.txt",
+   "results/figure_same_period.txt.meta.json",
+   "results/nonhydro_core_rigidity.txt",
+   "results/paper1_table4.txt",
+   "results/paper1_table4_level.txt",
+   "results/paper1_table_anelastic_level.txt",
+   "results/regen/table4_level.tex",
+   "results/regen/tableS_viscous_level.tex",
+   "results/table4_spread_level.txt",
+   "results/widmer_qm1_test.txt",
+   "scripts/widmer_qm1_test.py",
+   "src/earthtides/data/love_PREM.json",
+   "src/earthtides/data/love_PREM_allwaves.json",
+   "src/earthtides/data/love_PREM_allwaves_hydrostatic.json",
+   "src/earthtides/data/love_PREM_hydrostatic.json",
+   "src/earthtides/love.py",
+   "src/earthtides/viscous.py"
+  ],
+  "script_untracked": false,
+  "script_dirty": false,
+  "script_sha256": "d3e8e8a84a8e9214cdc7e2ccfbdb8d2c45e848d595ea68ef605d1f42498c8533"
+ },
+ "env": {
+  "VECLIB_MAXIMUM_THREADS": "1"
+ },
+ "inputs": [
+  {
+   "path": "tools/stored_tables/love_PREM_viscous.toml",
+   "sha256": "69dd9ffbc2f9900368813d2c42298abf3272506996ff1728d2fee13da6e963ff"
+  },
+  {
+   "path": "tools/stored_tables/love_PREM_hydrostatic_viscous.toml",
+   "sha256": "c799118ad537d81aefc5e67f19aa20c9e5d3c2097b0b15836e3aba7ede29b377"
+  },
+  {
+   "path": "src/earthtides/data/love_PREM_allwaves.json",
+   "sha256": "29c74617a0ed44ba26a7019d7e96763bdcd85bfda9d76d91b671dae9bf506535"
+  },
+  {
+   "path": "src/earthtides/data/love_PREM_allwaves_hydrostatic.json",
+   "sha256": "4037198d5a812a3e1e331506d70d273b945ec02a9186020881d86fc3c97257d8"
+  }
+ ],
+ "outputs": [
+  {
+   "path": "results/viscous_s1_diurnal.txt",
+   "sha256": "a1cae0d3599a3d400d8762407cac1134692e531c3b7ffd52cac597be77831b03"
+  },
+  {
+   "path": "results/viscous_s1_diurnal.json",
+   "sha256": "40ea113e75f98d12fb039ef0724381a55fba4417ff90d989d37d0e8a9215d218"
+  }
+ ],
+ "start": "2026-11-21T12:40:21",
+ "end": "2026-11-21T12:40:27",
+ "wall_s": 6.2,
+ "peak_rss_mb": {
+  "self": 175.0,
+  "children_max": 9.1
+ },
+ "host": "Mac",
+ "python": "3.14.6"
+}

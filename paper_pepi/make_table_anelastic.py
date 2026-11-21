@@ -24,8 +24,11 @@
     term of Table 7.2), zonal from eqs. 7.4a,b with the band constants h(2) = -0.0006, l(2) = 0.0002,
     semidiurnal the nominal values (h(0) = 0.6078, l(0) = 0.0847, h(2), l(2), l(1) = 0.0024); no k (the
     Conventions give k in their Chapter 6, which the paper does not use).
-Real parts. Figure of EARTHTIDES_FIGURE / --figure (the paper: level), slipping core with the term of a non-level
-wall, K 4 (love module defaults), IERS conventions of the parametrization.
+Real parts. Figure of EARTHTIDES_FIGURE / --figure (the paper: level), IERS conventions of the parametrization.
+Since 2026-11-21 line 1 is the viscous limit, the values of Table S1 (stored table love_PREM_allwaves.json at
+the exact catalogue frequency; Q1, O1, OO1 from results/viscous_s1_diurnal.json), and line 2 is line 1 plus the
+change of the dispersion computed with the slipping core (term of a non-level wall, K 4) at the same frequency;
+before, both lines were slipping-core solves at rounded frequencies.
 
     .venv/bin/python paper_pepi/make_table_anelastic.py --figure level
     ->  paper_pepi/table_anelastic.tex, results/paper1_table_anelastic[_level].txt"""
@@ -41,6 +44,8 @@ warnings.filterwarnings('ignore')
 import numpy as np
 
 from earthtides import love
+import earthtides as _et
+TABLE = Path(_et.__file__).resolve().parent / 'data' / 'love_PREM_allwaves.json'   # installed or src/
 from earthtides import etide
 import make_table4 as t4                        # fcn(), J2, E_MHB, FIGURE, SUF
 
@@ -93,14 +98,51 @@ def state_at(t0):
     return m2, dict(hydrostatic=1 / (c0 - 1), state=1 / (c2 - 1), e_f=e, cmb=cmb)
 
 
-def values(opts):
-    """{tide: (real parts, imaginary parts)} of (h0, h2, l0, l1, l2, k)."""
+import json
+VISC_ROWS = {'O$_1$': 'O1', 'OO$_1$': 'OO1'}
+
+
+def viscous_limit():
+    """{tide: (exact frequency [cpd], {key: complex})}: the values of Table S1 (viscous limit)."""
+    E = json.loads(TABLE.read_text())['entries']
+    S1 = json.loads((ROOT / 'results/viscous_s1_diurnal.json').read_text())
     out = {}
     for name, m, f in WAVES:
-        p = love._job((opts, 2, m, f))
-        c = [complex(p[k]) if k in p and not (m == 0 and k == 'l1') else None for k in KEYS]
-        out[name] = (tuple(None if x is None else x.real for x in c), tuple(None if x is None else x.imag for x in c))
+        e = min((e for e in E if e['n'] == 2 and e['m'] == m), key=lambda e: abs(e['f_cpd'] - f))
+        assert abs(e['f_cpd'] - f) < 1e-5, (name, e['f_cpd'])
+        v = {k: complex(*e[k]) for k in KEYS if k in e}
+        if name in VISC_ROWS:
+            v.update({k: complex(*x) for k, x in S1[VISC_ROWS[name]]['table_s1'].items()})
+        out[name] = (e['f_cpd'], v)
     return out
+
+
+def split(m, d):
+    c = [d[k] if k in d and not (m == 0 and k == 'l1') else None for k in KEYS]
+    return tuple(None if x is None else x.real for x in c), tuple(None if x is None else x.imag for x in c)
+
+
+def slip_values(opts):
+    """{tide: (real, imaginary)} of (h0, h2, l0, l1, l2, k): slipping-core solves of opts at the exact catalogue
+    frequencies (used by scripts/widmer_qm1_test.py for its Q-model variants)."""
+    out = {}
+    for name, (f, _) in viscous_limit().items():
+        m = next(w[1] for w in WAVES if w[0] == name)
+        p = love._job((opts, 2, m, f))
+        out[name] = split(m, {k: complex(p[k]) for k in KEYS if k in p})
+    return out
+
+
+def values(opts1, opts2):
+    """{tide: (real, imaginary)} of (h0, h2, l0, l1, l2, k): the viscous limit (opts1's state) and the same plus
+    the change from opts1 to opts2 computed with the slipping core."""
+    V1, V2 = {}, {}
+    for name, (f, v) in viscous_limit().items():
+        m = next(w[1] for w in WAVES if w[0] == name)
+        p1, p2 = love._job((opts1, 2, m, f)), love._job((opts2, 2, m, f))
+        V1[name] = split(m, v)
+        V2[name] = split(m, {k: v[k] + complex(p2[k]) - complex(p1[k]) for k in v if k in p1})
+    return V1, V2
 
 
 def fmt(v):
@@ -114,7 +156,7 @@ def fmt(v):
 def main(run):
     o1, s1 = state_at(1.0)
     o2, s2 = state_at(200.0)
-    V1, V2 = values(o1), values(o2)
+    V1, V2 = values(o1, o2)
     rows = {name: [('this paper', V1[name][0]), ('IERS dispersion', V2[name][0]), ('DDW', DDW[name]),
                    ('IERS', iers(name, m, f))] for name, m, f in WAVES}
     rows_im = {name: [('this paper', V1[name][1]), ('IERS dispersion', V2[name][1]),
@@ -132,11 +174,12 @@ def main(run):
     print('\n'.join(lines))
     cap = (r'Degree-2 Love numbers of the anelastic, non-hydrostatic Earth in the definition of '
            r'\citet{mathews1995} (real parts; imaginary parts in Table~\ref{tab:ddw_anelastic_im}), each with the free '
-           r'core nutation at 431.4 sidereal days. This paper: '
+           r'core nutation at 431.4 sidereal days. This paper: the values of Table~\ref{tab:recommended} (viscous '
+           r'core in the limit of vanishing viscosity): '
            r'anelastic PREM of Section~\ref{M-sec:anelastic} (constant $Q_\mu$ from 1 to 200~s, $\omega^{0.15}$ '
            r'beyond) on the level figure, elastic support of the excess $J_2$ of \citet{chambat2010} and %.0f~m of '
            r'excess flattening of the core--mantle boundary (Table~\ref{tab:nonhydro_love}); IERS dispersion: the '
-           r'same model with the power law from 200~s only, the assumption behind the anelastic values of the '
+           r'same model with the power law from 200~s only (the change computed with the slipping core), the assumption behind the anelastic values of the '
            r'Conventions \citep{mathews1997} (%.0f~m for the same period); DDW: \citet[][tables 11 and 12]{dehant1999}, '
            r'inelastic, non-hydrostatic; IERS: \citet{petit2010}, diurnal from the resonance formula (their '
            r'Table~7.1, without the ocean-tide term of their Table~7.2), zonal from their eqs.~7.4a,b, '
@@ -179,5 +222,5 @@ def main(run):
 if __name__ == '__main__':
     from provenance import Run
     with Run('anelastic non-hydrostatic Love numbers against DDW 1999 and the IERS (P1 Table S4b)',
-             params=dict(figure=FIGURE, fcn=P_OBS, t0=[1.0, 200.0]), inputs=['data/PREM.dat']) as run_:
+             params=dict(figure=FIGURE, fcn=P_OBS, t0=[1.0, 200.0]), inputs=['data/PREM.dat', str(TABLE.relative_to(ROOT)) if TABLE.is_relative_to(ROOT) else str(TABLE), 'results/viscous_s1_diurnal.json']) as run_:
         main(run_)

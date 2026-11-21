@@ -218,8 +218,8 @@ def sec_l1mm():
     phi = np.radians(np.linspace(-89.5, 89.5, 1791))
     sp, cp = np.sin(phi), np.cos(phi)
     # IERS l(1): 0.0024 semidiurnal, 0.0012 diurnal (TN36 Table 7.1 / eq. 7.13); ours from Table S3 (tab:ddw)
-    for name, dood, m, l1_iers, l1_ours, paper in (('M2', (2, 0, 0, 0, 0, 0), 2, 0.0024, 0.00099, '0.43 mm'),
-                                                    ('K1', (1, 1, 0, 0, 0, 0), 1, 0.0012, 0.00036, '0.35 mm')):
+    for name, dood, m, l1_iers, l1_ours, paper in (('M2', (2, 0, 0, 0, 0, 0), 2, 0.0024, 0.00099, '0.34 mm'),
+                                                    ('K1', (1, 1, 0, 0, 0, 0), 1, 0.0012, 0.00036, '0.24 mm')):
         k = np.flatnonzero((cat.n == 2) & np.all(cat.dood[:, :6] == dood, axis=1))
         A = np.abs(cat.A[k]).max()
         kappa = {1: 2 / 3, 2: 1 / 3}[m]
@@ -227,8 +227,8 @@ def sec_l1mm():
         N1 = {1: -3 * sp**2, 2: -6 * sp * cp}[m]
         E1 = {1: -3 * sp * np.cos(2 * phi), 2: 6 * cp * sp**2}[m]
         d = (l1_iers - l1_ours) * A * Wn
-        hv = d * np.hypot(N1, E1)
-        item('S9', f'{name}: (l1 IERS - ours) = {l1_iers - l1_ours:.5f}; max horizontal (vector)',
+        hv = d * np.maximum(np.abs(N1), np.abs(E1))   # semi-major axis: N and E in quadrature
+        item('S9', f'{name}: (l1 IERS - ours) = {l1_iers - l1_ours:.5f}; max horizontal (semi-major axis)',
              f'{1e3 * hv.max():.2f} mm', paper)
         item('S9', f'{name}: max north, max east component', f'{1e3 * np.abs(d * N1).max():.2f}, '
              f'{1e3 * np.abs(d * E1).max():.2f} mm', '')
@@ -255,8 +255,8 @@ def sec_latmm():
         dh, dl = (-0.0006 - h2o) * A * Wn, (0.0002 - l2o) * A * Wn
         item('S3', f'{name}: h(2) IERS - ours = {-0.0006 - h2o:+.5f}; max radial',
              f'{1e3 * np.abs(dh * P2 * R).max():.3f} mm', '')
-        item('S3', f'{name}: l(2) IERS - ours = {0.0002 - l2o:+.5f}; max horizontal (vector)',
-             f'{1e3 * (np.abs(dl * P2) * np.hypot(N, E)).max():.3f} mm', '')
+        item('S3', f'{name}: l(2) IERS - ours = {0.0002 - l2o:+.5f}; max horizontal (semi-major axis)',
+             f'{1e3 * (np.abs(dl * P2) * np.maximum(np.abs(N), np.abs(E))).max():.3f} mm', '')
 
 
 # ------------------------------------------------------------------------------ voigt

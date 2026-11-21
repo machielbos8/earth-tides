@@ -1,0 +1,47 @@
+{
+ "id": "20261121T125601-viscous_delta_triplet-8317",
+ "status": "ok",
+ "purpose": "mock review 5 M2: stored viscous limit, delta triplet 1000/750/500 vs 750/500/350",
+ "script": "scripts/viscous_delta_triplet.py",
+ "command": "python scripts/viscous_delta_triplet.py",
+ "params": {
+  "thin": [
+   750.0,
+   500.0,
+   350.0
+  ]
+ },
+ "git": {
+  "commit": "10ed837072062612fcca359a2a7d8270487252c7",
+  "dirty": [
+   "results/LEDGER.jsonl"
+  ],
+  "script_untracked": true,
+  "script_dirty": false,
+  "script_sha256": "e1b1c45fe83c416fc2c1a7dad059d4a94e940749f6fe002688c72a9edcb45341"
+ },
+ "env": {
+  "VECLIB_MAXIMUM_THREADS": "1"
+ },
+ "inputs": [
+  {
+   "path": "tools/stored_tables/love_PREM_hydrostatic_viscous.toml",
+   "sha256": "c799118ad537d81aefc5e67f19aa20c9e5d3c2097b0b15836e3aba7ede29b377"
+  }
+ ],
+ "outputs": [
+  {
+   "path": "results/viscous_delta_triplet.txt",
+   "sha256": "5283a482504b904f812be415ffe238834e9bee587197517f6392413f22114ae4"
+  }
+ ],
+ "start": "2026-11-21T12:56:01",
+ "end": "2026-11-21T13:24:52",
+ "wall_s": 1731.0,
+ "peak_rss_mb": {
+  "self": 4376.6,
+  "children_max": 9.0
+ },
+ "host": "Mac",
+ "python": "3.14.6"
+}

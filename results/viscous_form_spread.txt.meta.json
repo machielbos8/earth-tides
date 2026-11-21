@@ -1,0 +1,67 @@
+{
+ "id": "20261121T135545-viscous_form_spread-1621",
+ "status": "ok",
+ "purpose": "mock review 5 M2: dependence of the stored viscous limit on the form of the extrapolation",
+ "script": "scripts/viscous_form_spread.py",
+ "command": "python scripts/viscous_form_spread.py",
+ "params": {
+  "forms": [
+   "quad",
+   "sqrt",
+   "2/3"
+  ]
+ },
+ "git": {
+  "commit": "10ed837072062612fcca359a2a7d8270487252c7",
+  "dirty": [
+   "CHANGELOG.md",
+   "docs/manual/earthtides_manual_v1.1.md",
+   "paper_pepi/main_v4.tex",
+   "paper_pepi/supplement_v4.tex",
+   "paper_pepi/table_anelastic.tex",
+   "paper_pepi/table_anelastic.tex.meta.json",
+   "paper_pepi/table_recommended.tex",
+   "paper_pepi/table_recommended.tex.meta.json",
+   "results/LEDGER.jsonl",
+   "results/compare_viscous_tables.txt",
+   "results/compare_viscous_tables.txt.meta.json",
+   "results/displacement_scale.txt",
+   "results/displacement_scale.txt.meta.json",
+   "results/paper1_table_anelastic_level.txt",
+   "results/paper1_table_anelastic_level.txt.meta.json",
+   "src/earthtides/data/love_PREM.json",
+   "src/earthtides/data/love_PREM_allwaves.json",
+   "src/earthtides/data/love_PREM_allwaves_hydrostatic.json",
+   "src/earthtides/data/love_PREM_hydrostatic.json",
+   "src/earthtides/viscous.py",
+   "tests/test_viscous_limit.py"
+  ],
+  "script_untracked": true,
+  "script_dirty": false,
+  "script_sha256": "517339e2613163c282976fee901c78f83915d11786e80bde548a10ec53efa961"
+ },
+ "env": {
+  "VECLIB_MAXIMUM_THREADS": "1"
+ },
+ "inputs": [
+  {
+   "path": "tools/stored_tables/love_PREM_hydrostatic_viscous.toml",
+   "sha256": "c799118ad537d81aefc5e67f19aa20c9e5d3c2097b0b15836e3aba7ede29b377"
+  }
+ ],
+ "outputs": [
+  {
+   "path": "results/viscous_form_spread.txt",
+   "sha256": "6aecfcddbd98f68c876beeac8f611c727c5c0cd7b5a7914c5a9f68acb2891e9b"
+  }
+ ],
+ "start": "2026-11-21T13:55:45",
+ "end": "2026-11-21T13:56:47",
+ "wall_s": 61.7,
+ "peak_rss_mb": {
+  "self": 174.0,
+  "children_max": 9.0
+ },
+ "host": "Mac",
+ "python": "3.14.6"
+}

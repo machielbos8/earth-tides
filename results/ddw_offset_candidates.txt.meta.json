@@ -1,0 +1,87 @@
+{
+ "id": "20261121T124214-ddw_offset_candidates-7453",
+ "status": "ok",
+ "purpose": "mock review 5 M3: candidate causes of the DDW offsets in h0 and k",
+ "script": "scripts/ddw_offset_candidates.py",
+ "command": "python scripts/ddw_offset_candidates.py",
+ "params": {},
+ "git": {
+  "commit": "b5f2e93845a80f11b2bab5e1d18aba68417908c3",
+  "dirty": [
+   "CHANGELOG.md",
+   "docs/manual/earthtides_manual_v1.1.md",
+   "examples/ex7/nonhydrostatic.out",
+   "paper_pepi/main_v4.tex",
+   "paper_pepi/make_table_anelastic.py",
+   "paper_pepi/make_table_recommended.py",
+   "paper_pepi/references.bib",
+   "paper_pepi/supplement_v4.tex",
+   "paper_pepi/table4.tex",
+   "paper_pepi/tableS_viscous.tex",
+   "paper_pepi/table_anelastic.tex",
+   "paper_pepi/table_anelastic.tex.meta.json",
+   "paper_pepi/table_recommended.tex",
+   "paper_pepi/table_recommended.tex.meta.json",
+   "results/LEDGER.jsonl",
+   "results/displacement_scale.txt.meta.json",
+   "results/figure_same_period.txt",
+   "results/figure_same_period.txt.meta.json",
+   "results/nonhydro_core_rigidity.txt",
+   "results/paper1_table4.txt",
+   "results/paper1_table4_level.txt",
+   "results/paper1_table_anelastic_level.txt",
+   "results/paper1_table_anelastic_level.txt.meta.json",
+   "results/regen/table4_level.tex",
+   "results/regen/tableS_viscous_level.tex",
+   "results/table4_spread_level.txt",
+   "results/viscous_s1_diurnal.json",
+   "results/viscous_s1_diurnal.json.meta.json",
+   "results/viscous_s1_diurnal.txt",
+   "results/viscous_s1_diurnal.txt.meta.json",
+   "results/widmer_qm1_test.txt",
+   "scripts/ddw_offset_candidates.py",
+   "scripts/widmer_qm1_test.py",
+   "src/earthtides/data/love_PREM.json",
+   "src/earthtides/data/love_PREM_allwaves.json",
+   "src/earthtides/data/love_PREM_allwaves_hydrostatic.json",
+   "src/earthtides/data/love_PREM_hydrostatic.json",
+   "src/earthtides/love.py",
+   "src/earthtides/viscous.py"
+  ],
+  "script_untracked": false,
+  "script_dirty": true,
+  "script_sha256": "aecac5e30bc008d1757ad0d93c83ed88efeaca36f299dcf8f9cfc970fa99c0af"
+ },
+ "env": {
+  "VECLIB_MAXIMUM_THREADS": "1"
+ },
+ "inputs": [
+  {
+   "path": "data/PREM.dat",
+   "sha256": "8816a5244429ba2d683440bf1a82ee7b8add42811693be5007a9b4afd298dfa0"
+  },
+  {
+   "path": "data/PREMtransS.dat",
+   "sha256": "fce82a3afd21f7af4a0bd425b2b887df00617298bd99e001a7f9995abce3b35b"
+  },
+  {
+   "path": "paper_pepi/table_ddw.tex",
+   "sha256": "a55f324a88f247038ddc23267cbd4a5b3d008539957aa36a7450d9524d5353b2"
+  }
+ ],
+ "outputs": [
+  {
+   "path": "results/ddw_offset_candidates.txt",
+   "sha256": "de946e2c17af961f9ccc72885eb87c15b981a5790082a13ad6d9723f0b9b8a52"
+  }
+ ],
+ "start": "2026-11-21T12:42:14",
+ "end": "2026-11-21T12:42:21",
+ "wall_s": 6.9,
+ "peak_rss_mb": {
+  "self": 155.9,
+  "children_max": 9.1
+ },
+ "host": "Mac",
+ "python": "3.14.6"
+}

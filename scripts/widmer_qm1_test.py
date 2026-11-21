@@ -99,7 +99,7 @@ def run_variant(v):
     opts, s = ta.state_at(t0)
     md = love._model(opts)[0]
     layers = [(round(md.r0[i] / 1e3, 1), round(md.r1[i] / 1e3, 1), float(md.Qmu[i])) for i in range(md.n_layers)]
-    return label, s, ta.values(opts), layers
+    return label, s, ta.slip_values(opts), layers
 
 
 def main(run):

@@ -25,7 +25,7 @@ computed (paper Sect. 5.1, Table 3):
   latitude    geocentric | geodetic      latitude in the basis functions
   direction   radial | normal            components along the geocentric radius or the normal
   surface     deformed | mean            displacement on the flattened surface or the mean sphere
-  norm        equatorial | mean          tidal potential normalized at R_e or at the mean radius
+  norm        equatorial | mean          reference radius of h, l and k (k since 1.1.3): R_e or the mean radius
   frame       mantle | surface           rigid rotation removed: mantle (Tisserand) or best-fit surface
   centrifugal on | off                   centrifugal force in the reference gravity
 
@@ -121,6 +121,12 @@ class Options:
     # weak-solid core for the static support ('' = PREMs for PREM)
     nonhydrostatic: dict = None
     model_static: str = ''
+    # liquid core: 'slipping' (inviscid, slips along its boundaries; K, N, core_median above) or 'viscous'
+    # (earthtides.viscous: Ekman layers of thickness delta, extrapolated to delta -> 0 and modelled in
+    # frequency; no pseudo-modes; used in the long-period and semidiurnal bands and the FCN window of the
+    # diurnal band, the slipping core with core median elsewhere); viscous: overrides of viscous.DEFAULT
+    core: str = 'slipping'
+    viscous: dict = None
     conventions: dict = field(init=False)
 
     def __post_init__(self):
@@ -130,6 +136,14 @@ class Options:
                              ('norm', ('equatorial', 'mean'))):
             if getattr(self, key) not in allowed:
                 raise ValueError(f'{key} must be one of {allowed}')
+        if self.core not in ('slipping', 'viscous'):
+            raise ValueError("core must be 'slipping' or 'viscous'")
+        if self.core == 'viscous':
+            if self.core_median is not None or self.resolution is not None:
+                raise ValueError('core viscous sets its own core resolution: no core_median or resolution')
+            if not self.rotation:
+                raise ValueError('core viscous needs rotation')
+            self.viscous = dict(self.viscous or {})
         if self.core_median is not None:
             if self.resolution is not None:
                 raise ValueError('core_median sets the N of the core; it cannot be combined with resolution')
@@ -233,6 +247,39 @@ def _surface_fields(S, th, deriv=False):
     return ur, ut, up
 
 
+def resonance_with_pole(value, f_cpd, table, key, mode='FCN', pole=None, damping=None):
+    """A Love number of a stored table with its FCN (or FICN) resonance moved to another pole.
+
+    In the FCN window (0.98 - 1.02 cycles per sidereal day) the stored tables follow L(s) = background +
+    R / (s - p) for each mode, s = f_cpd / 1.002737909, with the poles p and residues R in the table metadata
+    (metadata['viscous']['bands']['1']['resonance']). The model contains the anelastic damping of the mantle
+    only; to use another pole, for example the observed damping of the free core nutation, the residue is kept and
+    R / (s - p) replaced by R / (s - p_new): value + R (1 / (s - p_new) - 1 / (s - p)).
+    value: complex value of the table; table: the loaded table (dict); key: 'h0', 'k', ...;
+    pole: the new complex pole (cpsd), or damping: a new imaginary part with the real part of the table's pole."""
+    res = table['metadata']['viscous']['bands']['1']['resonance']
+    p = complex(*res['poles'][mode])
+    R = complex(*res['residues'][key][mode])
+    if pole is None:
+        pole = complex(p.real, p.imag if damping is None else damping)
+    s = f_cpd / 1.002737909
+    return complex(value) + R * (1.0 / (s - pole) - 1.0 / (s - p))
+
+
+def K_FACTOR(a, a_e):
+    """k at the equatorial radius a_e from k at the mean radius a (degree 2: potentials ~ r^2 and r^-3)."""
+    return (a / a_e) ** 5
+
+
+def k_reference_factor(opts):
+    """(a / a_e)^5 of the surface of opts' figure when opts.norm is 'equatorial', else 1."""
+    if opts.norm != 'equatorial' or not opts.flattening:
+        return 1.0
+    from .geometry import equatorial_radius
+    md, geo, _ = _model(opts)
+    return K_FACTOR(md.a, equatorial_radius(geo, md))
+
+
 def parameters(S, r, opts):
     """IERS-type parameters of a solution in the conventions of opts (complex numbers)."""
     from .iers import iers_fit_fields
@@ -263,7 +310,9 @@ def parameters(S, r, opts):
     fit = iers_fit_fields(S.m, th, *(v / norm for v in body),
                           f_geodetic=f if opts.latitude == 'geodetic' else 0.0)
     out = {k: complex(fit[k]) for k in ('h0', 'h2', 'l0', 'l1', 'l2', 'hp', 'lp') if k in fit}
-    out['k'] = complex(r['kk'])
+    # k: induced over tidal potential at the reference radius of norm; the solver gives it at the mean radius a,
+    # the IERS Conventions (Ch. 6, eq. 6.6) normalize with the equatorial radius: (a / a_e)^5 (since 1.1.3)
+    out['k'] = complex(r['kk']) * (K_FACTOR(a, a_e) if opts.norm == 'equatorial' else 1.0)
     out['misfit'] = float(max(fit['misR'] / max(fit['scaleR'], 1e-300),
                               fit['misT'] / max(fit['scaleT'], 1e-300)))
     return out
@@ -298,6 +347,8 @@ def _job(args):
         dev = [abs(r[k] - out[k]) for r in runs for k, v in out.items() if isinstance(v, complex) and k != 'misfit']
         out['core_spread'] = float(max(dev)) if dev else 0.0
         return out
+    if opts.core == 'viscous':
+        raise RuntimeError('core viscous: degree-2 waves come from viscous.BandModels (love_table)')
     if m == 1 and abs(f / F_TILT - 1) < TILT_WINDOW:
         # the tilt-over frequency (sigma = 1, K1): the free rigid tilt makes the system singular there,
         # and the solution is decided by round-off; the regular part is linear across sigma = 1
@@ -331,22 +382,100 @@ def love_table(opts, waves, jobs=1, progress=True):
             index.append(len(tasks))
             tasks.append((opts, n, m, f))
     results = [None] * len(tasks)
-    if jobs > 1:
-        # one BLAS thread per worker: N workers x M threads would oversubscribe the cores
-        for var in ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS',
-                    'VECLIB_MAXIMUM_THREADS'):
-            os.environ.setdefault(var, '1')
-        ctx = multiprocessing.get_context('spawn')
-        with ProcessPoolExecutor(max_workers=jobs, mp_context=ctx) as ex:
-            for j, res in enumerate(ex.map(_job, tasks, chunksize=4)):
-                results[j] = res
-                if progress and j % 50 == 0:
-                    print(f'{j + 1}/{len(tasks)} solved ({time.time() - t0:.0f} s)', flush=True)
+    if opts.core == 'viscous':
+        # the viscous limit, modelled per band from a frequency grid (earthtides.viscous), where it is defined
+        # to 1e-5: long-period and semidiurnal bands and the FCN window of the diurnal band; the rest of the
+        # diurnal band, degrees 3, 4 and the permanent tide come from the slipping core (core median), which
+        # agrees with the viscous background there (docs/plan_viscous_tables_20261120.md)
+        from . import viscous
+        slip = replace(opts, core='slipping', viscous=None, core_median=CORE_MEDIAN)
+        dyn = [j for j, t in enumerate(tasks)
+               if t[1] == 2 and abs(t[3]) > 1e-9 and viscous.BandModels.covers(t[2], t[3])]
+        edges = [(slip, 2, 1, e * viscous.SIDEREAL) for e in viscous.WINDOW]
+        rest = [j for j in range(len(tasks)) if j not in set(dyn)]
+        out = _run_jobs([(slip,) + tuple(tasks[j][1:]) for j in rest] + edges, jobs, progress, t0)
+        for j, r in zip(rest, out):
+            results[j] = r
+        if dyn:
+            orders = sorted({tasks[j][2] for j in dyn})
+            others = [m for m in orders if m != 1]
+            if others:                       # long-period and semidiurnal: the viscous limit of opts itself
+                bands = viscous.BandModels(opts, orders=others, jobs=jobs, progress=progress)
+                for j in dyn:
+                    if tasks[j][2] != 1:
+                        results[j] = bands(tasks[j][2], tasks[j][3])
+                _VISCOUS_DIAG.update({str(m): d for m, d in bands.diag.items()})
+            if 1 in orders:
+                # FCN window: the hydrostatic viscous limit with the damping of its poles from the slipping core
+                # (the anelastic damping the limit must reach; the extrapolated Ekman damping misses it by ~1e-6
+                # cpsd); a non-hydrostatic table adds the slipping core's non-hydrostatic correction at each wave
+                # (the one-K viscous correction scatters by up to 1e-4 here: docs/plan_viscous_tables_20261120.md)
+                nh = opts.nonhydrostatic is not None
+                slip_h = replace(slip, nonhydrostatic=None)
+                fs1 = viscous.grid(1)
+
+                grid_slip = {}
+
+                def poles(o, name):
+                    r1 = _run_jobs([(o, 2, 1, f) for f in fs1], jobs, progress, t0)
+                    grid_slip[name] = r1
+                    kk = [k for k, x in r1[0].items() if isinstance(x, complex)]
+                    return viscous.fit1(np.array(fs1) / viscous.SIDEREAL,
+                                        np.array([[r[k] for k in kk] for r in r1]), deg=viscous.WIN_DEG)[0]
+                sp_h = poles(slip_h, 'h')
+                b1 = viscous.BandModels(replace(opts, nonhydrostatic=None), orders=(1,), jobs=jobs,
+                                        progress=progress, slip_poles={'target': sp_h})
+                win = [j for j in dyn if tasks[j][2] == 1]
+                fw = [tasks[j][3] for j in win] + [e[3] for e in edges]
+                if nh:
+                    rn = _run_jobs([(slip, 2, 1, f) for f in fw], jobs, progress, t0)
+                    rh = _run_jobs([(slip_h, 2, 1, f) for f in fw], jobs, progress, t0)
+                vals = []
+                for i, f in enumerate(fw):
+                    v = b1(1, f)
+                    if nh:
+                        v = {k: (x + rn[i][k] - rh[i][k] if isinstance(x, complex) and k in rn[i] else x)
+                             for k, x in v.items()}
+                    vals.append(v)
+                for j, v in zip(win, vals):
+                    results[j] = v
+                d1 = dict(b1.diag[1])
+                if nh:
+                    sp_n = poles(slip, 'nh')
+                    d1.update(nonhydrostatic='hydrostatic viscous limit + slipping core (non-hydrostatic minus '
+                                             'hydrostatic, core median) at each wave',
+                              fcn_period_sd_hydrostatic=d1['fcn_period_sd'],
+                              fcn_period_sd=float(1 / (sp_n[0].real - 1)),
+                              slip_poles_nonhydrostatic=[[p.real, p.imag] for p in sp_n])
+                jump = [max(abs(v[k] - r[k]) for k in r if isinstance(r[k], complex) and k != 'misfit')
+                        for v, r in zip(vals[len(win):], out[len(rest):])]
+                d1['edge_jump_vs_slipping'] = [float(x) for x in jump]
+                # the resonance as it is in the table, so that users can replace the damping (resonance_with_pole):
+                # hydrostatic, the poles and residues of the table's own values on the window grid; non-hydrostatic,
+                # those of the slipping core's non-hydrostatic solves, which carry the FCN of the table (the
+                # hydrostatic viscous and slipping resonances at 459 days that the table adds and subtracts cancel
+                # but for their small difference, which a two-pole fit of the sum cannot represent)
+                if nh:
+                    gv = grid_slip['nh']
+                else:
+                    gv = [b1(1, f) for f in fs1]
+                rk = [k for k in ('h0', 'h2', 'l0', 'l1', 'l2', 'lp', 'k') if k in gv[0]]
+                pr, cr, mr = viscous.fit1(np.array(fs1) / viscous.SIDEREAL,
+                                          np.array([[v[k] for k in rk] for v in gv]), deg=viscous.WIN_DEG)
+                dg = viscous.WIN_DEG
+                d1['resonance'] = dict(
+                    model='L(s) = sum_k a_k (s - 1)^k + R_FCN / (s - p_FCN) + R_FICN / (s - p_FICN) + R_T / (s - 1), '
+                          's = f / 1.002737909 (cycles per sidereal day); change the damping with '
+                          'earthtides.love.resonance_with_pole',
+                    poles=dict(FCN=[pr[0].real, pr[0].imag], FICN=[pr[1].real, pr[1].imag]),
+                    residues={k: dict(FCN=[cr[dg + 1, j].real, cr[dg + 1, j].imag],
+                                      FICN=[cr[dg + 2, j].real, cr[dg + 2, j].imag]) for j, k in enumerate(rk)},
+                    fit_residual=float(mr.max()),
+                    source=('slipping core, non-hydrostatic (the FCN of the table)' if nh else
+                            'the table values on the window grid'))
+                _VISCOUS_DIAG['1'] = d1
     else:
-        for j, t in enumerate(tasks):
-            results[j] = _job(t)
-            if progress and j % 50 == 0:
-                print(f'{j + 1}/{len(tasks)} solved ({time.time() - t0:.0f} s)', flush=True)
+        results = _run_jobs(tasks, jobs, progress, t0)
     entries = []
     for (n, dood, f, m), j in zip(waves, index):
         e = dict(n=n, m=m, f_cpd=f)
@@ -362,17 +491,48 @@ def love_table(opts, waves, jobs=1, progress=True):
                 entries=entries)
 
 
+_VISCOUS_DIAG = {}
+
+
+def _run_jobs(tasks, jobs, progress, t0):
+    """_job over tasks, in a spawn process pool when jobs > 1."""
+    if jobs > 1 and len(tasks) > 1:
+        # one BLAS thread per worker: N workers x M threads would oversubscribe the cores
+        for var in ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS',
+                    'VECLIB_MAXIMUM_THREADS'):
+            os.environ.setdefault(var, '1')
+        ctx = multiprocessing.get_context('spawn')
+        out = []
+        with ProcessPoolExecutor(max_workers=jobs, mp_context=ctx) as ex:
+            for j, res in enumerate(ex.map(_job, tasks, chunksize=4)):
+                out.append(res)
+                if progress and j % 50 == 0:
+                    print(f'{j + 1}/{len(tasks)} solved ({time.time() - t0:.0f} s)', flush=True)
+        return out
+    out = []
+    for j, t in enumerate(tasks):
+        out.append(_job(t))
+        if progress and j % 50 == 0:
+            print(f'{j + 1}/{len(tasks)} solved ({time.time() - t0:.0f} s)', flush=True)
+    return out
+
+
 def metadata(opts, runtime):
     from . import __version__
     mp = model_path(opts.model)
-    return dict(package='earth-tides', version=__version__,
+    extra = {}
+    if opts.core == 'viscous':
+        from . import viscous
+        extra['viscous'] = dict(settings=viscous.settings(opts), grid={str(m): viscous.grid(m) for m in (0, 1, 2)},
+                                bands=dict(_VISCOUS_DIAG))
+    return extra | dict(package='earth-tides', version=__version__,
                 created=datetime.now(timezone.utc).isoformat(timespec='seconds'),
                 model_file=mp.name, model_sha256=hashlib.sha256(mp.read_bytes()).hexdigest(),
                 options={k: v for k, v in asdict(opts).items() if k != 'conventions'},
                 nonhydrostatic=_model(opts)[2].summary() if opts.nonhydrostatic is not None else None,
                 conventions=opts.conventions, iers_conventions=opts.is_iers(),
                 units=dict(f_cpd='cycles per day',
-                           parameters='complex [re, im]; h, l: equatorial radius; k: mean radius'),
+                           parameters='complex [re, im]; h, l, k: ' + ('equatorial radius' if opts.norm == 'equatorial' else 'mean radius')),
                 runtime_s=round(runtime, 1))
 
 
@@ -569,7 +729,7 @@ def read_setup(path):
     bad = [k for k in d if k not in allowed]
     if bad:
         raise ValueError(f'unknown set-up keys {bad}; allowed {sorted(allowed)}')
-    if 'resolution' not in d and 'fluidcore_N' not in d:
+    if 'resolution' not in d and 'fluidcore_N' not in d and d.get('core', 'slipping') != 'viscous':
         d.setdefault('core_median', list(CORE_MEDIAN))
     if d.get('core_median') in ([], False):
         d['core_median'] = None
@@ -612,7 +772,8 @@ def main(argv=None):
     p.add_argument('--latitude', default='geocentric', choices=['geocentric', 'geodetic'])
     p.add_argument('--direction', default='radial', choices=['radial', 'normal'])
     p.add_argument('--surface', default='deformed', choices=['deformed', 'mean'])
-    p.add_argument('--norm', default='equatorial', choices=['equatorial', 'mean'])
+    p.add_argument('--norm', default='equatorial', choices=['equatorial', 'mean'],
+                   help='reference radius of h, l and k: equatorial (IERS Conventions) or mean')
     p.add_argument('-K', type=int, default=4, help='spheroidal degrees per field')
     p.add_argument('-N', type=int, default=24, help='Chebyshev polynomials per layer')
     p.add_argument('--fluidcore_N', type=int, default=None,
@@ -623,6 +784,12 @@ def main(argv=None):
                    help='solve each wave with these N in the liquid core and take the median of every '
                         'parameter (default 16 20 24 30): rejects the pseudo-modes of an inviscid core, which '
                         'fall on different waves at each resolution (manual, Sect. "The viscous core")')
+    p.add_argument('--core', choices=('slipping', 'viscous'), default='slipping',
+                   help='liquid core: slipping (inviscid, K and N, core median; default) or viscous (limit of '
+                        'vanishing viscosity, earthtides.viscous: core K 72, Ekman layers 1000/750/500 m, in the '
+                        'long-period and semidiurnal bands and the FCN window 0.98-1.02 cpsd; slipping core '
+                        'elsewhere; slow)')
+    p.add_argument('--viscous-K', type=int, default=None, help='core K of --core viscous (default 72)')
     p.add_argument('--single-core', action='store_true',
                    help='one solve per wave with --fluidcore_N (or N) in the core, no median')
     p.add_argument('--resolution', metavar='FILE', help='JSON file with K and N per layer (rules by '
@@ -660,7 +827,9 @@ def main(argv=None):
                        fluidcore_K=a.fluidcore_K,
                        resolution=json.load(open(a.resolution)) if a.resolution else None, dispersion=a.dispersion,
                        t0=a.t0,
-                       core_median=None if (a.single_core or a.resolution or a.fluidcore_N) else a.core_median)
+                       core_median=None if (a.single_core or a.resolution or a.fluidcore_N
+                                            or a.core == 'viscous') else a.core_median,
+                       core=a.core, viscous=dict(K=a.viscous_K) if a.viscous_K else None)
     if a.waves == 'tamura':
         a.all_waves = True
     if not (a.all_waves or a.freq):

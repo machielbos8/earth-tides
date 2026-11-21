@@ -29,9 +29,9 @@ S5           angular-momentum remainder / |N| at O1, spin x 0.7                 
 S5           angular-momentum remainder / |N| at O1, spin x 1                                  0.253 f   paper: 0.25f; same within 2 % at 0.7, 1.3
 S5           angular-momentum remainder / |N| at O1, spin x 1.3                                0.252 f   paper: 0.25f; same within 2 % at 0.7, 1.3
 S5           angular-momentum remainder / |N| at O1, half the hydrostatic flattening, spin x 1                 35% of N   paper: breaks the balance by 35 per cent
-S9           M2: (l1 IERS - ours) = 0.00141; max horizontal (vector)                           0.43 mm   paper: 0.43 mm
+S9           M2: (l1 IERS - ours) = 0.00141; max horizontal (semi-major axis)                  0.34 mm   paper: 0.35 mm
 S9           M2: max north, max east component                                           0.34, 0.26 mm   paper: 
-S9           K1: (l1 IERS - ours) = 0.00084; max horizontal (vector)                           0.34 mm   paper: 0.35 mm
+S9           K1: (l1 IERS - ours) = 0.00084; max horizontal (semi-major axis)                  0.24 mm   paper: 0.24 mm
 S9           K1: max north, max east component                                           0.24, 0.24 mm   paper: 
 S3           h2, Voigt average of TI PREM minus isotropic PREM (sphere, M2)                   -5.7e-06   paper: 6e-6
 S1           ocean -> rock (2600 kg/m3, top 15 km layer): change of h2, sphere                 +5.3e-04   paper: +5e-4
@@ -43,9 +43,9 @@ S12          phi0 jumps, 450 m elastic state, projected on P0-P6: phi0, flux    
 S12          phi0 jumps, 450 m elastic state, pointwise: phi0, flux                       6e-12, 9e-11   paper: 1e-13
 5.1          FCN resonance strength of the gravimetric factor (deg/h)                6.626e-04 (-0.7%)   paper: agrees to 1 % with Rosat et al. 2009 (a_R 0.667e-3)
 S3           M2: h(2) IERS - ours = -0.00011; max radial                                      0.013 mm   paper: 
-S3           M2: l(2) IERS - ours = +0.00011; max horizontal (vector)                         0.027 mm   paper: 
+S3           M2: l(2) IERS - ours = +0.00011; max horizontal (semi-major axis)                 0.027 mm   paper: 
 S3           K1: h(2) IERS - ours = +0.00001; max radial                                      0.001 mm   paper: 
-S3           K1: l(2) IERS - ours = +0.00010; max horizontal (vector)                         0.040 mm   paper: 
+S3           K1: l(2) IERS - ours = +0.00010; max horizontal (semi-major axis)                 0.028 mm   paper: 
 3.3          fortnightly (13.66 d) nutation (IAU 2000A), circular amplitude, at the equator          0.094" = 2.91 m   paper: O1: rotation removed 2.88 m (frame_size.txt)
 3.3          semi-annual (182.6 d) nutation (IAU 2000A), circular amplitude, at the equator         0.548" = 16.96 m   paper: P1: rotation removed 16.72 m (frame_size.txt)
 6.2          load amplitudes lower, upper mantle, e_f of MHB (383 m)               +7.23e-04 -1.22e-03   paper: 

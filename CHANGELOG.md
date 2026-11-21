@@ -1,5 +1,52 @@
 # Changelog of earth-tides
 
+## 1.1.3 (unreleased, with the manual version 1.1)
+
+**Reproduction package.** New jobs in `paper_scripts/run_all.py` for the scripts behind the numbers added to
+the paper since 1.1.2: quick `wahr1981_to_iers`, `l1_published`, `ddw_offset_candidates`, `table_resonance`
+(Table S2, poles and residues), `surface_vs_geoid`; full `load_sensitivity` (the stress effect for other load
+shells); heavy, with stored results, `viscous_s1_diurnal` (Q1, O1, OO1 of Table S1), `mhb_style_comparison`,
+`viscous_form_spread`, `viscous_delta_triplet`, `viscous_delta_dependence` (Fig. S7) and the spherical-shell
+sweep `sweep_K72_sphere`. `make_table_recommended.py` and `make_table_anelastic.py` read
+`results/viscous_s1_diurnal.json`, now shipped.
+
+**Packaging.** `sympy` added to the `test` extra (two tests need it). The manual (version 1.1) gains the
+stored tables of the viscous core, the `resonance` metadata and the convention of k; its JSON examples are
+regenerated with 1.1.3.
+
+**The resonance in the table metadata.** Next to the FCN the stored values follow a two-pole resonance with the
+anelastic damping of the mantle only. Its poles and residues are stored in
+`metadata['viscous']['bands']['1']['resonance']`, and `love.resonance_with_pole(value, f_cpd, table, key,
+damping=...)` replaces the damping, for example by the observed one of the FCN.
+
+**k at the equatorial radius.** With `norm = "equatorial"` (the default) k now compares the induced and the
+tidal potential at the equatorial radius, as the IERS Conventions do (Chapter 6, eq. 6.6), like h and l
+already did; before, k referred to the mean radius. Every k of the stored tables is 1.66e-3 smaller
+(factor (a / a_e)^5); `norm = "mean"` gives the old values. Solves cached by `earthtides.viscous` before this
+change are converted when read.
+
+**The stored tables now use the viscous core.** The four stored tables (`love_PREM.json`,
+`love_PREM_allwaves.json` and their hydrostatic versions) used the inviscid (slipping) core, as the median
+over four core resolutions. At a few waves (M2 in the non-hydrostatic tables, waves near 1.93, 1.86 and
+1.82 cycles per day) this median sat on a pseudo-mode of the inviscid core. The tables are now hybrid:
+
+* the viscous core in the limit of vanishing Ekman layers (`core = "viscous"`, layers of 1000, 750 and
+  500 m, core K 72, extrapolated to zero thickness) in the long-period band, the semidiurnal band and the
+  diurnal band within 0.98-1.02 cycles per sidereal day (there with layers of 750, 500 and 350 m) (the FCN, tilt-over and FICN resonances, fitted
+  per thickness with two poles; the damping of the poles is that of the slipping core, the anelastic
+  damping the limit reaches when the Ekman damping goes to zero);
+* the slipping core, as before, in the rest of the diurnal band, for degrees 3 and 4 and the permanent tide.
+
+Changes against 1.1.2 (besides k, see above): M2 h(2) by -2.8e-5 (non-hydrostatic tables, where the old
+median sat on a pseudo-mode; 1.9e-6 hydrostatic), K1 h(0) by +6e-6, psi1 h(0) by -1.6e-4 (both states),
+long-period waves by less than 1e-6 (hydrostatic) and 7e-6 (non-hydrostatic). The non-hydrostatic tables are the hydrostatic
+viscous limit plus the non-hydrostatic correction: in the long-period and semidiurnal bands computed with
+the viscous core and one K in every layer (the solver does not combine K per layer with a non-hydrostatic
+state; converged to 1e-6), in the FCN window that of the slipping core at each wave (the one-K viscous
+correction scatters there by up to 1e-4). New set-up files: `tools/stored_tables/love_PREM_viscous.toml` and
+`love_PREM_hydrostatic_viscous.toml`. A few small semidiurnal waves inside narrow inertial-mode features of
+the viscous core (near 1.80 and 1.88 cycles per day) are uncertain by about 1e-5.
+
 ## 1.1.2 (2026-11, with the manual version 1.1)
 
 **Fix: PREM inner-core Q_mu.** `data/PREM.dat` and `PREMs.dat` gave the inner core Q_mu = 86.4; PREM

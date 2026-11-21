@@ -1,5 +1,5 @@
 {
- "id": "20261115T080439-make_table_anelastic-4031",
+ "id": "20261121T193046-make_table_anelastic-6201",
  "status": "ok",
  "purpose": "anelastic non-hydrostatic Love numbers against DDW 1999 and the IERS (P1 Table S4b)",
  "script": "paper_pepi/make_table_anelastic.py",
@@ -13,40 +13,53 @@
   ]
  },
  "git": {
-  "commit": "31f5b6f621569e8f1c3ab128bbb36d79d0005165",
+  "commit": "13734660dddb6e8f33bf802394439bbc0fa0cdef",
   "dirty": [
-   "paper_pepi/main_v3_2col.pdf",
-   "paper_pepi/supplement_v3.pdf",
-   "paper_pepi/supplement_v3.tex",
-   "src/earthtides/love.py"
+   "paper_pepi/make_table_anelastic.py",
+   "paper_pepi/make_table_resonance.py",
+   "paper_pepi/table_resonance.tex.meta.json",
+   "results/LEDGER.jsonl",
+   "results/table_resonance.txt.meta.json",
+   "results/wahr1981_to_iers.txt",
+   "scripts/mhb_style_comparison.py",
+   "scripts/viscous_s1_diurnal.py",
+   "scripts/wahr1981_to_iers.py"
   ],
-  "script_untracked": true,
-  "script_dirty": false,
-  "script_sha256": "ecbfab8f1162d4b659c1ec23c6f9fb51f62b657b4e79d76d39e8bb5fe5f70a13"
+  "script_untracked": false,
+  "script_dirty": true,
+  "script_sha256": "57d9b327e43b59d22907790d66eeaba34834d38344b28eb9f973a380a8f023e0"
  },
  "env": {},
  "inputs": [
   {
    "path": "data/PREM.dat",
-   "sha256": "64aeca57b67613e104653369bb314832f16810b514fd33034b1817d930a05a43"
+   "sha256": "8816a5244429ba2d683440bf1a82ee7b8add42811693be5007a9b4afd298dfa0"
+  },
+  {
+   "path": "src/earthtides/data/love_PREM_allwaves.json",
+   "sha256": "4ac041337437f4b40099187633e3f4dcb3370f672e8ca33c8b8a6e39b0f1825c"
+  },
+  {
+   "path": "results/viscous_s1_diurnal.json",
+   "sha256": "40ea113e75f98d12fb039ef0724381a55fba4417ff90d989d37d0e8a9215d218"
   }
  ],
  "outputs": [
   {
    "path": "results/paper1_table_anelastic_level.txt",
-   "sha256": "7bf8bf80d8d8bb559a95dd5f613a7df857d7ae17701bc2de39e573e1a5b010a2"
+   "sha256": "e31c745e839778f333031c522527232088b104c915d4f84312a2bf32682f8244"
   },
   {
    "path": "paper_pepi/table_anelastic.tex",
-   "sha256": "1dd42dd59f446f3f4f1c50caba571d3df584166157da3445a1564e9222766cef"
+   "sha256": "ceee52cbdc728f1e6498eca425094feabb93b97bc69b8a04e3366424f5bc6e4e"
   }
  ],
- "start": "2026-11-15T08:04:39",
- "end": "2026-11-15T08:05:34",
- "wall_s": 54.3,
+ "start": "2026-11-21T19:30:46",
+ "end": "2026-11-21T19:32:08",
+ "wall_s": 82.2,
  "peak_rss_mb": {
-  "self": 881.6,
-  "children_max": 10.2
+  "self": 540.7,
+  "children_max": 9.0
  },
  "host": "Mac",
  "python": "3.14.6"

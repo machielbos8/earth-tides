@@ -1,0 +1,14 @@
+# Set-up of the stored default tables of earth-tides 1.1.3 (src/earthtides/data/love_PREM.json and
+# love_PREM_allwaves.json): anelastic PREM on the level figure, non-hydrostatic so that the free core
+# nutation lies at the observed 431.4 sidereal days, liquid core = viscous limit (Ekman layers 1000/750/500 m,
+# core K 72, extrapolated to zero thickness) in the long-period and semidiurnal bands and the FCN window
+# 0.98-1.02 cycles per sidereal day, slipping core (median over core N 16/20/24/30) in the rest of the diurnal
+# band (docs/plan_viscous_tables_20261120.md). Slow: about 400 viscous solves of ~1 min and 5 GB each, cached.
+#   earthtides-love --setup tools/stored_tables/love_PREM_viscous.toml -o src/earthtides/data/love_PREM.json
+#   earthtides-love --setup tools/stored_tables/love_PREM_viscous.toml --all-waves -o src/earthtides/data/love_PREM_allwaves.json
+core = "viscous"
+
+[nonhydrostatic]
+support = "elastic"
+shells_km = [[3480, 5701], [5701, 6346.6]]
+targets = {J2 = 1.14e-5, e_f = 1.2382898371013948e-4}   # Chambat et al. 2010; FCN 431.4 sd (Table S4)

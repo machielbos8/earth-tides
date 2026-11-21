@@ -18,8 +18,10 @@
 A difference dL in one parameter of one tide moves a station by dL times the amplitude of that tide's
 potential over gravity times the latitude shape of the parameter (TN36 eqs. 7.5-7.13, as in
 earthtides.etide.displacement). We take the largest wave of the Tamura catalogue with the tide's Doodson
-numbers and the largest value over latitude: radial for h(0), h(2); the horizontal vector for l(0), l(2),
-l(1). Differences in k change the potential, not the displacement directly, and are not converted.
+numbers and the largest value over latitude: radial for h(0), h(2); for l(0), l(2),
+l(1) the semi-major axis of the horizontal ellipse: north and east are in quadrature (the east
+component carries i m, etide.displacement), so a station moves at most by the larger of the two
+amplitudes, not by their root-sum-square (used until 2026-11-20: up to sqrt 2 too large). Differences in k change the potential, not the displacement directly, and are not converted.
 
 Read from the tables of the paper: paper_pepi/table_ddw.tex (elastic, hydrostatic PREM; this paper vs DDW)
 and paper_pepi/table_anelastic.tex (anelastic; this paper, the same with the IERS dispersion, DDW, IERS).
@@ -82,14 +84,14 @@ def scales():
         k = np.flatnonzero((cat.n == 2) & (cat.m == m) & np.all(cat.dood[:, :6] == dood, axis=1))
         A = np.abs(cat.A[k]).max()
         W, dW = etide.W_functions(2, m, phi)
-        hor = np.hypot(dW, m * W / cp)
+        hor = np.maximum(np.abs(dW), np.abs(m * W / cp))      # semi-major axis (quadrature)
         s = dict(h0=np.abs(W).max(), h2=np.abs(W * P2).max(), l0=hor.max(), l2=(np.abs(P2) * hor).max())
         if m > 0:
             kappa = {1: 2 / 3, 2: 1 / 3}[m]
             Wn = etide.CV * etide.RE / (etide.GE / etide.RE**2) * kappa
             N1 = {1: -3 * sp**2, 2: -6 * sp * cp}[m]
             E1 = {1: -3 * sp * np.cos(2 * phi), 2: 6 * cp * sp**2}[m]
-            s['l1'] = (Wn * np.hypot(N1, E1)).max()
+            s['l1'] = (Wn * np.maximum(np.abs(N1), np.abs(E1))).max()
         res[name] = {p: 1e3 * A * v for p, v in s.items()}
     return res
 

@@ -1,0 +1,102 @@
+{
+ "id": "20261121T181013-nonhydro_load_sensitivity-1270",
+ "status": "ok",
+ "purpose": "mock review 6 M6: deviatoric-stress effect at the same FCN period for other load shells",
+ "script": "scripts/nonhydro_load_sensitivity.py",
+ "command": "python scripts/nonhydro_load_sensitivity.py 6",
+ "params": {
+  "pairs": {
+   "base": [
+    [
+     3480000.0,
+     5701000.0
+    ],
+    [
+     5701000.0,
+     6346600.0
+    ]
+   ],
+   "Dpp+UM": [
+    [
+     3480000.0,
+     3630000.0
+    ],
+    [
+     5701000.0,
+     6346600.0
+    ]
+   ],
+   "LM+TZ": [
+    [
+     3480000.0,
+     5701000.0
+    ],
+    [
+     5701000.0,
+     5971000.0
+    ]
+   ],
+   "LM+shallow": [
+    [
+     3480000.0,
+     5600000.0
+    ],
+    [
+     5971000.0,
+     6346600.0
+    ]
+   ],
+   "Dpp+LM": [
+    [
+     3480000.0,
+     3630000.0
+    ],
+    [
+     3630000.0,
+     5701000.0
+    ]
+   ]
+  },
+  "cmbs": [
+   380.0,
+   420.0,
+   460.0
+  ],
+  "target": 431.4
+ },
+ "git": {
+  "commit": "a5ea1928218a14c1e390610da80c11a092f28775",
+  "dirty": [],
+  "script_untracked": false,
+  "script_dirty": false,
+  "script_sha256": "12ce8b5bd4ad44b3495f803a7a1c565f39900dccf8cdf175e009867f13bf0575"
+ },
+ "env": {
+  "VECLIB_MAXIMUM_THREADS": "1"
+ },
+ "inputs": [
+  {
+   "path": "data/PREM.dat",
+   "sha256": "8816a5244429ba2d683440bf1a82ee7b8add42811693be5007a9b4afd298dfa0"
+  },
+  {
+   "path": "data/PREMs.dat",
+   "sha256": "262d979b676bb0678cf72cb35b50c873e23d6f783e404e655298406f08584c14"
+  }
+ ],
+ "outputs": [
+  {
+   "path": "results/nonhydro_load_sensitivity.txt",
+   "sha256": "a2908853c09d79f4dc1b6d0963f1d3ccd07b244b9bf17778c9b8145957d5e9ae"
+  }
+ ],
+ "start": "2026-11-21T18:10:13",
+ "end": "2026-11-21T18:13:09",
+ "wall_s": 176.5,
+ "peak_rss_mb": {
+  "self": 313.0,
+  "children_max": 609.3
+ },
+ "host": "Mac",
+ "python": "3.14.6"
+}

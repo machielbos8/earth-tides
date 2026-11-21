@@ -111,8 +111,9 @@ If you use earth-tides in your research, please cite:
 > Bos, M.S. (2026). Body tides of a flattened, rotating, non-hydrostatic Earth:
 > a transparent numerical model. In preparation for *Physics of the Earth and Planetary Interiors*.
 
-and the software with its version, for example: Bos, M.S. (2026). earth-tides, version 1.1.0
-(software), Zenodo, doi:10.5281/zenodo.23280928;
+and the software with its version, for example: Bos, M.S. (2026). earth-tides, version 1.1.2
+(software), Zenodo, doi:10.5281/zenodo.24379825 (every version has its own DOI;
+doi:10.5281/zenodo.23280927 stands for all versions and resolves to the latest);
 `earthtides.__version__` and the `metadata` of every Love-number table record the version used.
 
 ## Main features
@@ -1575,7 +1576,7 @@ parts of the others are of the same relative size.
 | S02 | S$_2$ | 2.000000 | 0.61188 | −0.00250 | −5.16 | 0.08607 | 10.42 |  | 0.30498 |
 
 : Love numbers of anelastic, hydrostatic PREM per wave group, from `earthtides-love -o love.json`
-(IERS conventions; $k$ at the mean radius). Mn is the 18.6-year nodal tide; K$_1^-$ and K$_1^+$ are the nodal sidebands of K$_1$.
+(IERS conventions; $h$, $l$ and $k$ at the equatorial radius). Mn is the 18.6-year nodal tide; K$_1^-$ and K$_1^+$ are the nodal sidebands of K$_1$.
 
 Three effects stand out.
 
@@ -1901,7 +1902,7 @@ numbers. The basis functions are in `earthtides.basis`: `cheb_basis(x, N)` and `
 
 | object | purpose |
 |---|---|
-| `Options(model='PREM', anelastic=True, t0=1.0, rotation=True, flattening=True, figure='level', centrifugal=True, frame='mantle', latitude='geocentric', direction='radial', surface='deformed', norm='equatorial', K=4, N=24, core_median=None, nonhydrostatic=None, ...)` | physics, numerics and conventions of a table; `is_iers()` tells whether the conventions are the IERS ones. `figure`: `'level'` or `'first-order'`; `t0`: reference period of the moduli; `core_median`: core N values for the median (`earthtides-love` uses 16, 20, 24, 30); `nonhydrostatic`: a dict as the `[nonhydrostatic]` table of the set-up file |
+| `Options(model='PREM', anelastic=True, t0=1.0, rotation=True, flattening=True, figure='level', centrifugal=True, frame='mantle', latitude='geocentric', direction='radial', surface='deformed', norm='equatorial', K=4, N=24, core_median=None, nonhydrostatic=None, ...)` | physics, numerics and conventions of a table; `is_iers()` tells whether the conventions are the IERS ones. `figure`: `'level'` or `'first-order'`; `t0`: reference period of the moduli; `core_median`: core N values for the median (`earthtides-love` uses 16, 20, 24, 30); `core`: `'slipping'` (inviscid core) or `'viscous'` (the limit of vanishing viscosity, Section [The viscous core](#bg-viscous)); `viscous`: overrides of `viscous.DEFAULT`; `nonhydrostatic`: a dict as the `[nonhydrostatic]` table of the set-up file |
 | `solve_wave(opts, m, f_cpd)` | solves one degree-2 tide; returns the solver and its results |
 | `parameters(S, r, opts)` | the IERS-type parameters of a solution in the conventions of `opts` |
 | `love_table(opts, waves, jobs=1)` | a table for `waves` = list of `(n, doodson or None, f_cpd, m)` |
@@ -2275,7 +2276,9 @@ time, $s$, $h$, $p$, $N'$, $p_s$ and two planetary arguments) and, in a grouped 
 then the Love-number parameters as complex numbers `[re, im]` (a negative imaginary part is a lag,
 Section [Units and signs](#units-and-signs)): `h0`, `h2`, `l0`, `l2`, `l1`,
 `lp` (zonal and diurnal), `hp` (zonal) and `k`; the relative `misfit` of the fit of
-the parametrization to the computed surface field; and a `note` for the special entries (permanent
+the parametrization to the computed surface field; for a table made with the core median
+(Section [The viscous core](#bg-viscous), `--core-median`), `core_spread`, the largest deviation of the
+four core resolutions from the median; and a `note` for the special entries (permanent
 tide, spherical degrees 3 and 4).
 
 `etide` matches the entries to the 1200 waves of its catalogue by degree and Doodson multipliers,
@@ -2293,18 +2296,20 @@ studies of the Love numbers themselves:
  "format_version": 1,
  "metadata": {
   "package": "earth-tides",
-  "version": "0.1.0",
-  "created": "2026-10-09T12:15:37+00:00",
+  "version": "1.1.3",
+  "created": "2026-11-21T18:21:41+00:00",
   "model_file": "PREM.dat",
-  "model_sha256": "64aeca57b67613e104653369bb314832f16810b514fd33034b1817d930a05a43",
+  "model_sha256": "8816a5244429ba2d683440bf1a82ee7b8add42811693be5007a9b4afd298dfa0",
   "options": {
    "model": "PREM",
    "anelastic": true,
    "alpha": 0.15,
    "tm": 200.0,
+   "t0": 1.0,
    "dispersion": "cot",
    "rotation": true,
    "flattening": true,
+   "figure": "level",
    "centrifugal": true,
    "frame": "mantle",
    "latitude": "geocentric",
@@ -2313,8 +2318,22 @@ studies of the Love numbers themselves:
    "norm": "equatorial",
    "K": 4,
    "N": 24,
-   "f_dyn": 0.005
+   "fluidcore_N": null,
+   "fluidcore_K": null,
+   "core_median": [
+    16,
+    20,
+    24,
+    30
+   ],
+   "resolution": null,
+   "f_dyn": 0.005,
+   "nonhydrostatic": null,
+   "model_static": "",
+   "core": "slipping",
+   "viscous": null
   },
+  "nonhydrostatic": null,
   "conventions": {
    "latitude": "geocentric",
    "direction": "radial",
@@ -2325,9 +2344,9 @@ studies of the Love numbers themselves:
   "iers_conventions": true,
   "units": {
    "f_cpd": "cycles per day",
-   "parameters": "complex [re, im]; h, l: equatorial radius; k: mean radius"
+   "parameters": "complex [re, im]; h, l, k: equatorial radius"
   },
-  "runtime_s": 3.1
+  "runtime_s": 5.1
  },
  "entries": [
   {
@@ -2335,30 +2354,31 @@ studies of the Love numbers themselves:
    "m": 2,
    "f_cpd": 1.9322736,
    "h0": [
-    0.61180310151037,
-    -0.0025090160616752072
+    0.611795130895131,
+    -0.002508985985674641
    ],
    "h2": [
-    -0.0005190546985092717,
-    6.752713392901831e-06
+    -0.0005181027459357284,
+    6.776910615790057e-06
    ],
    "l0": [
-    0.08609346565336735,
-    -0.0006725416694198551
+    0.08609151344908467,
+    -0.0006725261776019068
    ],
    "l1": [
-    0.0010292205627414918,
-    -1.1157135245832396e-05
+    0.001032973553680641,
+    -1.1181637230437835e-05
    ],
    "l2": [
-    8.241653617794046e-05,
-    3.2187059541580805e-06
+    7.901808758870347e-05,
+    3.25143615602982e-06
    ],
    "k": [
-    0.3049508812574024,
-    -0.0014383081781731723
+    0.3032570831149706,
+    -0.0014303236434336413
    ],
-   "misfit": 9.817256713540391e-07
+   "misfit": 1.0489081535777174e-05,
+   "core_spread": 1.3075177846311245e-05
   }
  ]
 }
@@ -2370,31 +2390,32 @@ studies of the Love numbers themselves:
 ```json
 {"n": 2, "m": 0, "f_cpd": 0.03052164085611073, "doodson": [0, 1, -2, -1, -2, 0, 0, 0],
  "group": "L03",
- "h0": [0.6238596971195662, -0.006370329720727849],
- "h2": [-0.000558796712766559, 1.8471046356953283e-05],
- "l0": [0.08963994867290359, -0.0017924446043052237],
- "l1": [1.065783992836489e-06, -3.965367475513343e-08],
- "l2": [5.8768378527084416e-05, 1.0185466976635981e-05],
- "hp": [0.00010570437116038353, -4.116926302720287e-06],
- "lp": [3.4136473261218824e-07, -1.2329736472391264e-08],
- "k": [0.3106761982297467, -0.003650931017359199],
- "misfit": 1.572431067822994e-06}
+ "h0": [0.623849147858057, -0.0063701308516359734],
+ "h2": [-0.0005594216769070345, 1.848317518561945e-05],
+ "l0": [0.08963799526723887, -0.001792424944477758],
+ "l1": [1.0348206873114214e-06, -3.8467025604749973e-08],
+ "l2": [6.025266011973186e-05, 1.016977650087436e-05],
+ "hp": [0.00010565225708154134, -4.1177936391631285e-06],
+ "lp": [3.3151646250705327e-07, -1.201669143793338e-08],
+ "k": [0.308946863547122, -0.003630547535379351],
+ "misfit": 1.6280471788334522e-06}
 
 {"n": 2, "m": 1, "f_cpd": 0.9295357067958021, "doodson": [1, -1, 0, 0, 0, 0, 0, 0],
  "group": "D02",
- "h0": [0.6067782796194422, -0.002797818879047416],
- "h2": [-0.0005286322865246587, 7.505192518165928e-06],
- "l0": [0.08584488499782782, -0.000754061798316542],
- "l1": [0.0004978038287070359, -6.0743793311026954e-06],
- "l2": [8.12331261211025e-05, 3.6548752356265706e-06],
- "lp": [-0.0003038867216646596, 2.2403582059133455e-06],
- "k": [0.3014752331414812, -0.0015968769129258511],
- "misfit": 3.556230843637756e-06}
+ "h0": [0.6067473769714233, -0.002797756779620862],
+ "h2": [-0.0005225719974527934, 7.534871592819365e-06],
+ "l0": [0.08584222765861238, -0.0007540430625371127],
+ "l1": [0.000499637946057322, -6.091734586474829e-06],
+ "l2": [7.930016947115453e-05, 3.663673076034615e-06],
+ "lp": [-0.0003049791761458986, 2.2449934325002238e-06],
+ "k": [0.2997870928844081, -0.0015879684089539882],
+ "misfit": 6.42171528281379e-06,
+ "core_spread": 1.46285424449213e-07}
 
 {"n": 3, "m": 0, "f_cpd": 0.0001623604476386037, "doodson": [0, 0, 0, 1, -1, 0, 0, 0],
- "h0": [0.2939514510175192, -0.001486557245604307],
- "l0": [0.01565143353614132, -0.0002713086953384189],
- "k": [0.09414739901300151, -0.0005346961358152061],
+ "h0": [0.2939514510209519, -0.0014865572466585544],
+ "l0": [0.01565143353603097, -0.0002713086953067913],
+ "k": [0.09414739901779964, -0.0005346961372913599],
  "note": "spherical, at the M2 frequency"}
 ```
 
@@ -2530,11 +2551,32 @@ print(iers_fit(S, g))
 
 ## The viscous core and the limit of vanishing viscosity {#bg-viscous}
 
-*Why a viscous core.* An inviscid liquid in a rotating shell carries inertial waves at every tidal frequency, and with an inner core inside a flattened mantle its forced response is ill-posed: the waves focus on attractors, a resolved numerical solution depends on the resolution and even on the linear solver, and the Love numbers show spikes at frequencies that move when the resolution changes (Section 5.2 of the paper). A coarse inviscid core (K = 4, N = 24) is determinate because it does not resolve the singular structure, and away from its pseudo-modes it gives the same Love numbers as a viscous core in the limit of vanishing viscosity to $10^{-5}$ on the level figure; the viscous limit is the reference. The pseudo-modes, however, still fall on some waves of the tidal catalogue, and on different waves at each resolution: with N = 24 in the core $h^{(2)}$ of a minor semidiurnal wave at 1.8233 cycles per day is off by $8\times10^{-4}$, with N = 20 a group of waves near 1.86 cycles per day. `earthtides-love` therefore solves every wave with N = 16, 20, 24 and 30 in the core and takes the median of each parameter (`--core-median`, `core_median` in the set-up file and in `love.Options`); the entry `core_spread` of the table records the largest deviation from it, so that a wave on a pseudo-mode is visible. The stored tables are made this way. `--single-core` gives one solve per wave.
+*Why a viscous core.* An inviscid liquid in a rotating shell carries inertial waves at every tidal frequency, and with an inner core inside a flattened mantle its forced response is ill-posed: the waves focus on attractors, a resolved numerical solution depends on the resolution and even on the linear solver, and the Love numbers show spikes at frequencies that move when the resolution changes (Section 5.2 of the paper). A coarse inviscid core (K = 4, N = 24) is determinate because it does not resolve the singular structure, and away from its pseudo-modes it gives the same Love numbers as a viscous core in the limit of vanishing viscosity to $10^{-5}$ on the level figure; the viscous limit is the reference. The pseudo-modes, however, still fall on some waves of the tidal catalogue, and on different waves at each resolution: with N = 24 in the core $h^{(2)}$ of a minor semidiurnal wave at 1.8233 cycles per day is off by $8\times10^{-4}$, with N = 20 a group of waves near 1.86 cycles per day. `earthtides-love` therefore solves every wave with N = 16, 20, 24 and 30 in the core and takes the median of each parameter (`--core-median`, `core_median` in the set-up file and in `love.Options`); the entry `core_spread` of the table records the largest deviation from it, so that a wave on a pseudo-mode is visible. `--single-core` gives one solve per wave. Up to version 1.1.2 the stored tables were made this way; since 1.1.3 they use the viscous limit where it matters (*The stored tables*, below).
 
 *How viscosity enters.* By the correspondence principle a Newtonian viscosity $\eta$ is a purely imaginary shear modulus, $\mu=\mathrm{i}\,\omega\eta$, so the core is treated like an anelastic solid and its boundaries become welded (no slip). Next to each wall the flow comes to rest in an Ekman layer of thickness $\delta=(\eta/\rho\Omega)^{1/2}$. `EarthModel.viscous_core(omega, delta=...)` returns the model with this modulus in the liquid layers and splits each of them into sub-layers with their own Chebyshev nodes: a 40 km layer next to every wall and, inside it, a layer of $5\delta$. `solver.viscous_core_resolution(K_core, delta)` gives the matching resolution rules (core $K$; $N$ per kind of sub-layer). The model depends on the tidal frequency, so it is built for each frequency.
 
 *How small a $\delta$.* The real core ($\delta\approx0.1$ m) cannot be resolved; the beams of the interior become shear layers of width $E^{1/4}$ to $E^{1/3}$ of the core radius, $E=(\delta/r_c)^2$, and need more degrees as $\delta$ shrinks. We compute $\delta$ from 1 km down to 0.25 km and extrapolate to $\delta\to0$ with a quadratic in $\delta$ through three successive values. The quadratic fits the dependence on $\delta$ better than forms with $\delta^{1/2}$ or $\delta^{2/3}$, and it is the only one that sends the damping of the free core nutation to zero. Near the resonance the Love numbers at a finite $\delta$ are dominated by the Ekman damping, and there we fit the free core and free inner core nutations as complex poles plus a smooth background at each $\delta$ and extrapolate the poles. The core then needs $K=72$ (about 6 GB and a minute per frequency with the layer solver); away from the resonance $K=12$ is enough. `TidalSolver(fluid_pressure=True)` makes $\Pi=\lambda\nabla\cdot\mathbf u$ an unknown of its own in the viscous layers, which keeps the system well conditioned for thin Ekman layers.
+
+*The stored tables* (since 1.1.3; `core = "viscous"` in the set-up file, `earthtides-love --core viscous`, module `earthtides.viscous`). The degree-2 waves of the long-period band, the semidiurnal band and the diurnal band between 0.98 and 1.02 cycles per sidereal day come from the viscous core in the limit $\delta\to0$: core $K=72$, $\delta=1000$, 750 and 500 m, in the diurnal window one step thinner, 750, 500 and 350 m (`deltas1`; 1000/750/500 m there moves the FCN by 0.1 days and $h^{(0)}$ at $\psi_1$ by $3\times10^{-4}$; at 250 m the narrow features still deepen with $K$), a quadratic extrapolation to $\delta=0$ on a fixed frequency grid per band, and then a model in frequency. The long-period band is a cubic spline in $\log f$ (the moduli are held at their 18.6-year values below that frequency); the semidiurnal band a robust local polynomial through the limits on a grid of 0.01 cycles per day, refined to 0.0025 between 1.85 and 1.95; the diurnal window two complex poles (free core and free inner core nutation), a tilt-over term and a cubic, fitted at each $\delta$, the poles and coefficients extrapolated; the imaginary parts of the poles are then set to those of the slipping core, the anelastic damping that the limit must reach as the Ekman damping goes to zero (the extrapolation of the Ekman damping, about $4\times10^{-4}$ cycles per sidereal day at 500 m, misses it by about $10^{-6}$, which would move the imaginary part of $h^{(0)}$ at $\psi_1$ by up to $10^{-3}$). The rest of the diurnal band, degrees 3 and 4 and the permanent tide come from the slipping core with the core median, as before: in the diurnal band the inertial modes of the finite-viscosity core move in frequency as $\delta$ shrinks, so that a pointwise extrapolation fails next to them (near Q1 and OO1), while the slipping core agrees with the viscous limit there to $10^{-5}$. The jumps at the edges of the window are below $10^{-5}$. The solver does not combine $K$ per layer with a non-hydrostatic state, so the non-hydrostatic tables are the hydrostatic viscous limit plus a non-hydrostatic correction: in the long-period and semidiurnal bands that of the viscous core computed with one $K=12$ in every layer (converged to $10^{-6}$), in the diurnal window that of the slipping core at each wave (the one-$K$ viscous correction there scatters by up to $10^{-4}$ between resolutions, because the extrapolation in $\delta$ amplifies it about fifteen times). A few small semidiurnal waves fall inside narrow features of the viscous core near 1.80 and 1.88 cycles per day, where the limit is defined to about $10^{-5}$. Next to the resonance the values contain only the anelastic damping of the mantle, not the damping by the coupling at the boundaries of the core. The metadata entry `resonance` gives the poles and residues of the resonance as it is in the table, $L(s)=\sum_k a_k(s-1)^k+R_{\rm FCN}/(s-p_{\rm FCN})+R_{\rm FICN}/(s-p_{\rm FICN})+R_T/(s-1)$, and `love.resonance_with_pole(value, f_cpd, table, key, damping=2.5e-5)` keeps the residue and replaces $R/(s-p)$ by $R/(s-p_{\rm new})$, here with the observed damping of the FCN of the Conventions ($1.0023181+0.000025\,\mathrm{i}$ cycles per sidereal day):
+
+```python
+import json
+from earthtides import love
+t = json.load(open(love.DATA / 'love_PREM_allwaves.json'))
+e = next(e for e in t['entries'] if e['n'] == 2 and e['m'] == 1 and abs(e['f_cpd'] - 1.002738) < 1e-6)   # K1
+h0 = love.resonance_with_pole(complex(*e['h0']), e['f_cpd'], t, 'h0', damping=2.5e-5)
+```
+
+The table metadata (`viscous`) record the grids, the fitted poles, the FCN period (459.0 sidereal days hydrostatic, 431.4 non-hydrostatic), the fit residuals and the edge jumps. The four tables were made with
+
+```
+earthtides-love --setup tools/stored_tables/love_PREM_viscous.toml -o love_PREM.json
+earthtides-love --setup tools/stored_tables/love_PREM_viscous.toml --all-waves -o love_PREM_allwaves.json
+earthtides-love --setup tools/stored_tables/love_PREM_hydrostatic_viscous.toml -o love_PREM_hydrostatic.json
+earthtides-love --setup tools/stored_tables/love_PREM_hydrostatic_viscous.toml --all-waves -o love_PREM_allwaves_hydrostatic.json
+```
+
+and need several hundred solves of about 5 GB each (solves are cached in `~/.cache/earthtides/viscous`, `VISCOUS_CACHE`).
 
 ```python
 from earthtides.model import EarthModel
@@ -2665,8 +2707,10 @@ IERS function, the model is [@petit2010, Sect. 7.1.1]:
 * $m=2$: north $=-6C\,s_\varphi c_\varphi\,[l^{(0)}+l^{(2)}P_2+l^{(1)}]$, east
   $=-6C\,c_\varphi\,[l^{(0)}+l^{(2)}P_2]-6C\,s_\varphi^2c_\varphi\,l^{(1)}$.
 
-The relative misfit of the fit is stored with every entry of a table (`misfit`); it is $10^{-6}$
-to $10^{-5}$.
+The relative misfit of the fit is stored with every entry of a table (`misfit`); in the stored
+grouped tables it is between $2\times10^{-6}$ and $8\times10^{-5}$ (an entry from the viscous limit
+carries the largest misfit of its band). In the non-hydrostatic table of all waves one diurnal wave of the
+slipping core reaches $1.2\times10^{-4}$.
 
 ## Rigid rotations: the Tisserand row and the mantle frame
 

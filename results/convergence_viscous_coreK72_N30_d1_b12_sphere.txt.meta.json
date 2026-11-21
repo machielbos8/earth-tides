@@ -1,0 +1,54 @@
+{
+ "id": "20261121T102835-convergence_viscous_coreK-1139",
+ "status": "ok",
+ "purpose": "core-K sweep, core K 72 N 30, delta 1 km, step 0.0025 cpsd",
+ "script": "scripts/convergence_viscous_coreK.py",
+ "command": "python scripts/convergence_viscous_coreK.py 72 30 1 1 0.0025 --band 12 --figure sphere",
+ "params": {
+  "K_core": 72,
+  "N_core": 30,
+  "delta_km": 1.0,
+  "step": 0.0025,
+  "workers": 1,
+  "band": 12,
+  "window": null,
+  "figure": "sphere",
+  "neutral": false,
+  "split": 1,
+  "interior_N": null,
+  "solid_P": null
+ },
+ "git": {
+  "commit": "29ef8a13d4ee15cd54f8a06a9f2ae1c28d9def1a",
+  "dirty": [
+   "results/LEDGER.jsonl"
+  ],
+  "script_untracked": false,
+  "script_dirty": false,
+  "script_sha256": "dbf8576aa5fc176cf2b2dbca97059fecafdce21d4a0f1e0cfdd44d3def955c39"
+ },
+ "env": {
+  "VECLIB_MAXIMUM_THREADS": "1"
+ },
+ "inputs": [
+  {
+   "path": "data/PREM.dat",
+   "sha256": "8816a5244429ba2d683440bf1a82ee7b8add42811693be5007a9b4afd298dfa0"
+  }
+ ],
+ "outputs": [
+  {
+   "path": "results/convergence_viscous_coreK72_N30_d1_b12_sphere.txt",
+   "sha256": "4ae903624aad02412c7d50ba68aeda449d58f4212dd8e1228f4df0dc7855d498"
+  }
+ ],
+ "start": "2026-11-21T10:28:35",
+ "end": "2026-11-21T11:06:06",
+ "wall_s": 2251.8,
+ "peak_rss_mb": {
+  "self": 55.8,
+  "children_max": 5400.8
+ },
+ "host": "Mac",
+ "python": "3.14.6"
+}

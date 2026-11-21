@@ -1,0 +1,43 @@
+{
+ "id": "20261121T140356-mhb_style_comparison-1881",
+ "status": "ok",
+ "purpose": "mock review 5 M5: full non-hydrostatic state vs MHB-style (hydrostatic Love numbers, FCN moved)",
+ "script": "scripts/mhb_style_comparison.py",
+ "command": "python scripts/mhb_style_comparison.py",
+ "params": {},
+ "git": {
+  "commit": "a444bbc4c05dfce6357695f315a91a78a9863303",
+  "dirty": [],
+  "script_untracked": true,
+  "script_dirty": false,
+  "script_sha256": "eeb6fac8672b490655b4e54cc022a79000ae485a8af96b4f1d5d2a200efc3966"
+ },
+ "env": {
+  "VECLIB_MAXIMUM_THREADS": "1"
+ },
+ "inputs": [
+  {
+   "path": "src/earthtides/data/love_PREM_allwaves.json",
+   "sha256": "e8d75862c20e4b2b1a9b053f7173dc89dec3882e1c94d6d2a87dd59767a01f1f"
+  },
+  {
+   "path": "src/earthtides/data/love_PREM_allwaves_hydrostatic.json",
+   "sha256": "c06a4f0a8097fb64a17731f174a8bd56edfc55aa8184ef273a55a87b17c6ccc7"
+  }
+ ],
+ "outputs": [
+  {
+   "path": "results/mhb_style_comparison.txt",
+   "sha256": "23dedd0f2cdd12c1f831bc3701f2fb36819cd26bb09c716f7a3c60d45b82c0a5"
+  }
+ ],
+ "start": "2026-11-21T14:03:56",
+ "end": "2026-11-21T14:04:56",
+ "wall_s": 59.7,
+ "peak_rss_mb": {
+  "self": 158.5,
+  "children_max": 8.8
+ },
+ "host": "Mac",
+ "python": "3.14.6"
+}

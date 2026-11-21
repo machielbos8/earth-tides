@@ -1,5 +1,5 @@
 {
- "id": "20261119T114741-paper_numbers_v2-9312",
+ "id": "20261120T075043-paper_numbers_v2-3299",
  "status": "ok",
  "purpose": "numbers in the text of P1 v2 not printed by other scripts",
  "script": "scripts/paper_numbers_v2.py",
@@ -22,33 +22,24 @@
   ]
  },
  "git": {
-  "commit": "82e5a748f182205ce8b0320fac2acd389f6d8945",
+  "commit": "2a9303df3bd2297b15bb87852d7a6b2f6261c35b",
   "dirty": [
-   "docs/TODO.md",
-   "docs/lab_notes/earthtides_lab_notes.md",
-   "docs/paper_v4_numbers_inventory.md",
    "paper_pepi/main_v4.tex",
-   "paper_pepi/main_v4_2col.pdf",
-   "paper_pepi/supplement_v4.pdf",
+   "paper_pepi/references.bib",
    "paper_pepi/supplement_v4.tex",
-   "paper_pepi/table4.tex",
-   "paper_scripts/README.md",
-   "paper_scripts/run_all.py",
    "results/LEDGER.jsonl",
-   "results/fcn_level_figure.txt",
-   "results/fcn_level_figure.txt.meta.json",
-   "results/paper_numbers_v2.txt",
-   "results/validate_level_figure.txt",
-   "results/validate_level_figure.txt.meta.json",
-   "scripts/fcn_level_figure.py",
-   "scripts/paper_numbers_v2.py",
-   "scripts/validate_level_figure.py"
+   "results/displacement_scale.txt",
+   "results/displacement_scale.txt.meta.json",
+   "scripts/displacement_scale.py",
+   "scripts/paper_numbers_v2.py"
   ],
   "script_untracked": false,
   "script_dirty": true,
-  "script_sha256": "fa2d192c05abde4e0dca29b6cd4ac5b1cba73c399178c15b7c440ce8bd656419"
+  "script_sha256": "e20f73b4a2aa3cd4a43ea2a961f5d2cfe2f121ac35fb7495c40ef6b5cb9fd381"
  },
- "env": {},
+ "env": {
+  "VECLIB_MAXIMUM_THREADS": "1"
+ },
  "inputs": [
   {
    "path": "data/PREM.dat",
@@ -74,16 +65,16 @@
  "outputs": [
   {
    "path": "results/paper_numbers_v2.txt",
-   "sha256": "b4cf4a3013f15ed665b07ed69a6c19d2898963f05202f6ccd5633766b090249b"
+   "sha256": "b5d0d2a2e3c13b7a2680c040451a6ddfbf5523ab440e5b967fc7374070a88ed8"
   }
  ],
- "start": "2026-11-19T11:47:41",
- "end": "2026-11-19T11:48:17",
- "wall_s": 35.6,
+ "start": "2026-11-20T07:50:43",
+ "end": "2026-11-20T07:51:35",
+ "wall_s": 51.4,
  "peak_rss_mb": {
-  "self": 2288.5,
-  "children_max": 9.2
+  "self": 1960.6,
+  "children_max": 8.9
  },
- "host": "Mac.lan",
+ "host": "Mac",
  "python": "3.14.6"
 }

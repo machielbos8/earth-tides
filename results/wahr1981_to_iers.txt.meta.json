@@ -1,0 +1,39 @@
+{
+ "id": "20261121T193017-wahr1981_to_iers-6111",
+ "status": "ok",
+ "purpose": "Wahr (1981b) Table 5 converted to the IERS definitions; our PREM solution on Wahr's footing",
+ "script": "scripts/wahr1981_to_iers.py",
+ "command": "python scripts/wahr1981_to_iers.py",
+ "params": {},
+ "git": {
+  "commit": "13734660dddb6e8f33bf802394439bbc0fa0cdef",
+  "dirty": [
+   "scripts/wahr1981_to_iers.py"
+  ],
+  "script_untracked": false,
+  "script_dirty": true,
+  "script_sha256": "aa90c66964f755c020ea1f2d4510d9ef9bdfb64bddf54286736f402e2d9086d1"
+ },
+ "env": {},
+ "inputs": [
+  {
+   "path": "data/PREM.dat",
+   "sha256": "8816a5244429ba2d683440bf1a82ee7b8add42811693be5007a9b4afd298dfa0"
+  }
+ ],
+ "outputs": [
+  {
+   "path": "results/wahr1981_to_iers.txt",
+   "sha256": "3f363ec5f0504c3535b44536b74242f1f13c11365aa95e79244d434258556911"
+  }
+ ],
+ "start": "2026-11-21T19:30:17",
+ "end": "2026-11-21T19:30:17",
+ "wall_s": 0.0,
+ "peak_rss_mb": {
+  "self": 153.7,
+  "children_max": 9.0
+ },
+ "host": "Mac",
+ "python": "3.14.6"
+}

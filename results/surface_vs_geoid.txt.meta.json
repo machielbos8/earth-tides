@@ -1,0 +1,41 @@
+{
+ "id": "20261121T140613-surface_vs_geoid-2220",
+ "status": "ok",
+ "purpose": "mock review 5 M5: surface excess of the non-hydrostatic state relative to its geoid",
+ "script": "scripts/surface_vs_geoid.py",
+ "command": "python scripts/surface_vs_geoid.py",
+ "params": {
+  "J2": 1.14e-05
+ },
+ "git": {
+  "commit": "a444bbc4c05dfce6357695f315a91a78a9863303",
+  "dirty": [
+   "results/LEDGER.jsonl"
+  ],
+  "script_untracked": true,
+  "script_dirty": false,
+  "script_sha256": "b353800f4593cdda55f7ceb93aab7d97cfc28d7bacbc8a4c8acbb01120ee9cfd"
+ },
+ "env": {},
+ "inputs": [
+  {
+   "path": "results/figdata_nonhydro_level.npz",
+   "sha256": "6264ca5efed658e5033362f19afc1eceac41ffedcc9c50e7d492ec2b3dd20976"
+  }
+ ],
+ "outputs": [
+  {
+   "path": "results/surface_vs_geoid.txt",
+   "sha256": "b1e5aff1c258af116d2211a2d087b2c390f9fb9d370c18e66fd2df80ba2c28bf"
+  }
+ ],
+ "start": "2026-11-21T14:06:13",
+ "end": "2026-11-21T14:06:13",
+ "wall_s": 0.0,
+ "peak_rss_mb": {
+  "self": 32.4,
+  "children_max": 8.9
+ },
+ "host": "Mac",
+ "python": "3.14.6"
+}

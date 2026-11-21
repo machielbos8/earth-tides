@@ -1,30 +1,48 @@
 {
- "id": "20261117T104456-displacement_scale-1473",
+ "id": "20261121T135515-displacement_scale-1571",
  "status": "ok",
  "purpose": "Love-number differences of Tables S2 and S4 as station displacement in mm",
  "script": "scripts/displacement_scale.py",
  "command": "python scripts/displacement_scale.py",
  "params": {},
  "git": {
-  "commit": "dcf93f06baef2075e267774237302ea9f8d266de",
+  "commit": "10ed837072062612fcca359a2a7d8270487252c7",
   "dirty": [
-   ".gitignore",
-   "CLAUDE.md",
-   "paper_pepi/build_2col.sh"
+   "CHANGELOG.md",
+   "docs/manual/earthtides_manual_v1.1.md",
+   "paper_pepi/main_v4.tex",
+   "paper_pepi/supplement_v4.tex",
+   "paper_pepi/table_anelastic.tex",
+   "paper_pepi/table_anelastic.tex.meta.json",
+   "paper_pepi/table_recommended.tex",
+   "paper_pepi/table_recommended.tex.meta.json",
+   "results/LEDGER.jsonl",
+   "results/compare_viscous_tables.txt",
+   "results/compare_viscous_tables.txt.meta.json",
+   "results/paper1_table_anelastic_level.txt",
+   "results/paper1_table_anelastic_level.txt.meta.json",
+   "src/earthtides/data/love_PREM.json",
+   "src/earthtides/data/love_PREM_allwaves.json",
+   "src/earthtides/data/love_PREM_allwaves_hydrostatic.json",
+   "src/earthtides/data/love_PREM_hydrostatic.json",
+   "src/earthtides/viscous.py",
+   "tests/test_viscous_limit.py"
   ],
-  "script_untracked": true,
+  "script_untracked": false,
   "script_dirty": false,
-  "script_sha256": "6fe062c29510d0ead46046cd3a061815feb86abf74cee5bf8bc625f130b12415"
+  "script_sha256": "8869755b748262f1fe71d6074c3a17c26c29533fd9232d4cfb1ad024c8ff28e3"
  },
- "env": {},
+ "env": {
+  "VECLIB_MAXIMUM_THREADS": "1"
+ },
  "inputs": [
   {
    "path": "paper_pepi/table_ddw.tex",
-   "sha256": "66fa83c28ef7d713547aecf59cf791e68e0273800a931b0224dce108a4964e0c"
+   "sha256": "a55f324a88f247038ddc23267cbd4a5b3d008539957aa36a7450d9524d5353b2"
   },
   {
    "path": "paper_pepi/table_anelastic.tex",
-   "sha256": "363ab5d6fda626130c314b993481fefa6b4e535c2034e3a763193ab8179d9a4f"
+   "sha256": "ceee52cbdc728f1e6498eca425094feabb93b97bc69b8a04e3366424f5bc6e4e"
   },
   {
    "path": "src/earthtides/data/Tamura.dat",
@@ -34,16 +52,16 @@
  "outputs": [
   {
    "path": "results/displacement_scale.txt",
-   "sha256": "0640932ced65f1445449aa48ab53b8c7d5c3fee3a2574fa2909e4b60678a5a8b"
+   "sha256": "ac6ffe12a95556c295ea58ef3375eaa3850e90d9f0aa57a02da84d8b096a9686"
   }
  ],
- "start": "2026-11-17T10:44:56",
- "end": "2026-11-17T10:44:56",
- "wall_s": 0.1,
+ "start": "2026-11-21T13:55:15",
+ "end": "2026-11-21T13:55:15",
+ "wall_s": 0.0,
  "peak_rss_mb": {
   "self": 33.9,
-  "children_max": 8.9
+  "children_max": 9.0
  },
- "host": "Mac.lan",
+ "host": "Mac",
  "python": "3.14.6"
 }

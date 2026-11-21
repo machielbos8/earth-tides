@@ -19,7 +19,7 @@ at K 6 / N 24): do the bumps of Fig. 4 converge (physical resonances) or vanish 
 The Ekman number E = (delta / r)^2 ~ 3e-7 at delta = 2 km; shear layers from the critical
 latitudes have widths ~ E^(1/5)..E^(1/4) of the core radius, degrees ~60-120 to resolve.
 Usage: python scripts/convergence_viscous_coreK.py KCORE NCORE DELTA_KM [WORKERS [STEP]] [--band B] [--window LO HI] [--split S [--interior-N N]] [--solid-P M] [--after PID]
-       [--neutral]
+       [--neutral] [--figure first-order|level|sphere]
 DELTA_KM = 0: the inviscid core at the same per-layer resolution (Fig. 4 like-for-like).
 STEP: frequency step in cpsd (default 0.0025; a finer step resolves the inviscid spikes, P1 v2 Fig. 4).
 --band B: banded angular coupling (TidalSolver(band=B), plan_banded_coupling_2026-11-02); needed above core K ~50.
@@ -46,7 +46,7 @@ warnings.filterwarnings('ignore')
 import numpy as np
 
 from earthtides.model import EarthModel
-from earthtides.geometry import ClairautGeometry, OMEGA_EARTH, figure
+from earthtides.geometry import ClairautGeometry, SphereGeometry, OMEGA_EARTH, figure
 
 # --figure level: on the level figure (geometry.figure), output suffix _level; read from sys.argv at import,
 # so that spawned workers see it too
@@ -68,7 +68,7 @@ def run(args):
         i = max((j for j in range(md.n_layers) if abs(md.mu[j](0.5 * (md.r0[j] + md.r1[j]))) < 1e8),
                 key=lambda j: md.r1[j] - md.r0[j])
         md = md.split_layer(i, list(np.linspace(md.r0[i], md.r1[i], split + 1)[1:-1]))
-    g = figure(md, FIGURE)
+    g = SphereGeometry() if FIGURE == 'sphere' else figure(md, FIGURE)   # sphere: review 5 M1 (2026-11-21)
     rules = [{'fluid': True, 'K': Kc, 'N': Nc}]
     if Ni and Ni != Nc:
         rules.append({'fluid': True, 'thickness_km': [100, 1e5], 'N': Ni})
@@ -76,7 +76,7 @@ def run(args):
     try:
         S = TidalSolver(md, g, m=m, layer_K=Kl, layer_N=Nl, omega_f=0.0, coriolis=OMEGA_EARTH,
                         omega_t=sig * OMEGA_EARTH, omega_rot=OMEGA_EARTH, wahr_frame=(m != 2), dyn_fluid=True,
-                        consistent_reference=True, frame='mantle', band=band, solid_P=solid_P)
+                        consistent_reference=(FIGURE != 'sphere'), frame='mantle', band=band, solid_P=solid_P)
         S.solve()
     except Exception as e:                           # one failed solve must not lose a night's sweep
         print('failed', m, sig, type(e).__name__, str(e)[:80], flush=True)

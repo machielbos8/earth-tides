@@ -1,0 +1,6 @@
+# Set-up of the hydrostatic stored tables of earth-tides 1.1.3 (src/earthtides/data/love_PREM_hydrostatic.json
+# and love_PREM_allwaves_hydrostatic.json): as love_PREM_viscous.toml without the non-hydrostatic state
+# (free core nutation 459 sidereal days).
+#   earthtides-love --setup tools/stored_tables/love_PREM_hydrostatic_viscous.toml -o src/earthtides/data/love_PREM_hydrostatic.json
+#   earthtides-love --setup tools/stored_tables/love_PREM_hydrostatic_viscous.toml --all-waves -o src/earthtides/data/love_PREM_allwaves_hydrostatic.json
+core = "viscous"

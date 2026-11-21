@@ -1,0 +1,39 @@
+hydrostatic viscous limit (stored-table set-up), core K 72, deltas (1000.0, 750.0, 500.0) m; form minus quadratic, units 1e-6; FCN window deltas (750.0, 500.0, 350.0) m
+
+away from the resonance (grid point next to the tide, pointwise limits)
+tide      grid f  form       h0       h2       l0       l1       l2        k
+Mm       0.04000  sqrt    +0.11    -0.03    -0.02    +0.00    +0.01    +0.06
+Mm       0.04000   2/3    +0.08    -0.02    -0.01    +0.00    +0.01    +0.04
+Mf       0.07000  sqrt    +0.05    -0.02    -0.01    +0.00    +0.01    +0.02
+Mf       0.07000   2/3    +0.03    -0.01    -0.01    +0.00    +0.00    +0.01
+Q1       0.89324  sqrt   +32.59    -4.13    -1.19    -0.47    +1.39   +15.58
+Q1       0.89324   2/3   +21.65    -2.75    -0.79    -0.31    +0.93   +10.35
+O1       0.92954  sqrt    +1.24    -0.17    -0.05    -0.01    +0.06    +0.60
+O1       0.92954   2/3    +0.82    -0.11    -0.03    -0.01    +0.04    +0.40
+OO1      1.07594  sqrt    +4.30    -1.01    -0.18    -0.09    +0.29    +2.10
+OO1      1.07594   2/3    +2.85    -0.67    -0.12    -0.06    +0.20    +1.39
+N2       1.89500  sqrt    +0.07    -0.03    +0.00    -0.01    +0.02    +0.04
+N2       1.89500   2/3    +0.05    -0.02    +0.00    -0.01    +0.01    +0.03
+M2       1.93250  sqrt    +0.01    +0.08    -0.01    +0.02    -0.03    -0.00
+M2       1.93250   2/3    +0.01    +0.06    -0.01    +0.01    -0.02    -0.00
+S2       1.99500  sqrt    -1.88    -0.39    +0.11    -0.10    +0.12    -0.89
+S2       1.99500   2/3    -1.25    -0.26    +0.07    -0.06    +0.08    -0.59
+
+FCN window (pole fits per delta; poles and coefficients extrapolated with each form; damping of the poles from the slipping core)
+tide    form    FCN sd       h0       h2       l0       l1       l2        k
+P1      sqrt    458.90   +38.58    -1.12    -1.30    -0.08    +0.39   +19.29
+K1      sqrt    458.90   -91.90    +3.17    +2.82    +0.26    -1.10   -47.57
+psi1    sqrt    458.90  +478.20    -2.64   -15.40    +0.41    +1.04  +244.13
+phi1    sqrt    458.90   +27.99    +0.03    -0.88    +0.06    -0.00   +14.57
+P1       2/3    458.94   +25.65    -0.75    -0.86    -0.06    +0.26   +12.82
+K1       2/3    458.94   -60.94    +2.10    +1.87    +0.17    -0.73   -31.54
+psi1     2/3    458.94  +317.42    -1.75   -10.23    +0.27    +0.69  +162.05
+phi1     2/3    458.94   +18.59    +0.02    -0.58    +0.04    -0.00    +9.68
+
+damping test: imaginary parts of the extrapolated poles (cpsd) against the anelastic damping of the slipping core, which the limit must reach as the Ekman damping goes to zero
+  slipping core: FCN +3.50e-06, FICN +2.17e-06; per delta FCN +6.33e-04, +4.23e-04, +2.97e-04
+  quad : FCN +3.14e-06, FICN +3.45e-06, FCN period 459.02 sd
+  sqrt : FCN +6.17e-06, FICN +3.91e-05, FCN period 458.90 sd
+  2/3  : FCN +5.15e-06, FICN +2.71e-05, FCN period 458.94 sd
+
+largest |form - quadratic| per tide (1e-6): Mm 0.1, Mf 0.0, Q1 32.6, O1 1.2, OO1 4.3, N2 0.1, M2 0.1, S2 1.9, P1 38.6, K1 91.9, psi1 478.2, phi1 28.0

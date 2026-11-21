@@ -1,0 +1,44 @@
+{
+ "id": "20261121T101631-l1_published-0258",
+ "status": "ok",
+ "purpose": "mock review 5 M4: published latitude terms (Wahr 1981, MBS 1995a, MBS 1997/IERS, DDW) vs ours",
+ "script": "scripts/l1_published.py",
+ "command": "python scripts/l1_published.py",
+ "params": {},
+ "git": {
+  "commit": "f90e95d48a9d2974838df32c086934da52da5f83",
+  "dirty": [
+   "results/LEDGER.jsonl",
+   "scripts/convergence_viscous_coreK.py"
+  ],
+  "script_untracked": true,
+  "script_dirty": false,
+  "script_sha256": "eafc0ff52c2ad85a38f56b697cf10c9e7dd8deb679f44cc21a917b106f7df95b"
+ },
+ "env": {},
+ "inputs": [
+  {
+   "path": "results/wahr1981_to_iers.txt",
+   "sha256": "d5242630fb29e01badfc415d2f9ee4f0b692477d455291b16f8a200060e1c717"
+  },
+  {
+   "path": "paper_pepi/table_ddw.tex",
+   "sha256": "a55f324a88f247038ddc23267cbd4a5b3d008539957aa36a7450d9524d5353b2"
+  }
+ ],
+ "outputs": [
+  {
+   "path": "results/l1_published.txt",
+   "sha256": "63311a0e9e010fdc6e0a56bb08a19b63b5912f350bae7d5a7af348018d732c0d"
+  }
+ ],
+ "start": "2026-11-21T10:16:31",
+ "end": "2026-11-21T10:16:31",
+ "wall_s": 0.0,
+ "peak_rss_mb": {
+  "self": 20.1,
+  "children_max": 8.9
+ },
+ "host": "Mac",
+ "python": "3.14.6"
+}

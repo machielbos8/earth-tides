@@ -1,0 +1,49 @@
+{
+ "id": "20261121T193046-make_table_resonance-6197",
+ "status": "ok",
+ "purpose": "mock review 5 M6: FCN/FICN poles and residues of the recommended Love numbers",
+ "script": "paper_pepi/make_table_resonance.py",
+ "command": "python paper_pepi/make_table_resonance.py",
+ "params": {},
+ "git": {
+  "commit": "13734660dddb6e8f33bf802394439bbc0fa0cdef",
+  "dirty": [
+   "paper_pepi/make_table_anelastic.py",
+   "paper_pepi/make_table_resonance.py",
+   "results/LEDGER.jsonl",
+   "results/wahr1981_to_iers.txt",
+   "scripts/mhb_style_comparison.py",
+   "scripts/viscous_s1_diurnal.py",
+   "scripts/wahr1981_to_iers.py"
+  ],
+  "script_untracked": false,
+  "script_dirty": true,
+  "script_sha256": "7910ae687566192ecb113e8dc93687cee4310a9da3cc6815d9c65788aa78afea"
+ },
+ "env": {},
+ "inputs": [
+  {
+   "path": "src/earthtides/data/love_PREM_allwaves.json",
+   "sha256": "4ac041337437f4b40099187633e3f4dcb3370f672e8ca33c8b8a6e39b0f1825c"
+  }
+ ],
+ "outputs": [
+  {
+   "path": "paper_pepi/table_resonance.tex",
+   "sha256": "0ae5576aa2189cebdf3a26b7a47b1cdbae164f9d9da7c61d060dac8c9c5e9a5f"
+  },
+  {
+   "path": "results/table_resonance.txt",
+   "sha256": "e4144a6cb18b55e5d94039c8860d5e9675d30aee8de5f7576022307c24d749dc"
+  }
+ ],
+ "start": "2026-11-21T19:30:46",
+ "end": "2026-11-21T19:30:46",
+ "wall_s": 0.0,
+ "peak_rss_mb": {
+  "self": 37.3,
+  "children_max": 8.8
+ },
+ "host": "Mac",
+ "python": "3.14.6"
+}

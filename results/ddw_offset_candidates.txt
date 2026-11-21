@@ -1,0 +1,15 @@
+elastic hydrostatic PREM, first-order figure, slipping core K 4; units 1e-4
+equatorial radius of the first-order figure 6378.081 km, mean 6371.000 km: (R/a_e)^5 = 0.994461
+
+pattern ours - DDW (Table S3, viscous limit):
+                   Mf h0     Mf l0      Mf k     O1 h0     O1 l0      O1 k     M2 h0     M2 l0      M2 k
+ours - DDW          +6.9      +0.1      +4.5      +7.2      +0.7      +4.9      +6.9      +0.2      +4.2
+
+variant minus ours (a choice of DDW reproduces the pattern if this is minus the pattern):
+centrifugal         -8.0      -1.3      -4.2      -8.3      -1.4      -4.9      -8.0      -1.3      -4.2
+norm_mean          +26.7      +3.7     +16.4     +26.6      +3.7     +16.4     +26.8      +3.7     +16.6
+ocean_crust         +5.8      +1.4      +2.8      +5.8      +1.4      +2.8      +5.9      +1.4      +2.8
+ti_voigt            -0.1      +0.0      +0.0      -0.1      +0.0      +0.0      -0.1      +0.0      +0.0
+
+k at M2 (elastic, slipping core K 4): ours (equatorial radius) 0.29793, at the mean radius 0.29959, DDW 0.29751, IERS Ch. 6 k22 (elastic) 0.29801
+IERS Ch. 6 eq. 6.6 normalizes the potential coefficients with the equatorial radius R_e, so its k22 compares the two potentials at R_e.

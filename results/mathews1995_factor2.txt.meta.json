@@ -1,38 +1,55 @@
 {
- "id": "20261116T072133-mathews1995_factor2-3826",
+ "id": "20261121T100001-mathews1995_factor2-7939",
  "status": "ok",
  "purpose": "Review round 2 R1: Mathews 1995a eq. 6 for m = 0,1,2 and the factor 2 in l(1)",
  "script": "scripts/mathews1995_factor2.py",
  "command": "python scripts/mathews1995_factor2.py",
  "params": {},
  "git": {
-  "commit": "830f5068b3da53af326944fccc7b98c8bd0c21e9",
+  "commit": "c395eb5fc16fd52af4f9ccb18f3b0c9bc9d839bd",
   "dirty": [
-   "paper_pepi/main_v3_2col.bbl"
+   "paper_pepi/make_table_anelastic.py",
+   "paper_pepi/table_anelastic.tex",
+   "paper_pepi/table_anelastic.tex.meta.json",
+   "results/LEDGER.jsonl",
+   "results/displacement_scale.txt",
+   "results/displacement_scale.txt.meta.json",
+   "results/paper1_table_anelastic_level.txt",
+   "results/paper1_table_anelastic_level.txt.meta.json"
   ],
-  "script_untracked": true,
+  "script_untracked": false,
   "script_dirty": false,
-  "script_sha256": "6e7313d0b10dcd8190f3c9ff9347af4b1812fdcd6a6cd612643d755ce017caea"
+  "script_sha256": "08b9abf388f4c135105c4399df23b8ab983b06394e4745e4a2bcbcbcb2502af5"
  },
- "env": {},
+ "env": {
+  "VECLIB_MAXIMUM_THREADS": "1"
+ },
  "inputs": [
   {
    "path": "data/PREM.dat",
-   "sha256": "64aeca57b67613e104653369bb314832f16810b514fd33034b1817d930a05a43"
+   "sha256": "8816a5244429ba2d683440bf1a82ee7b8add42811693be5007a9b4afd298dfa0"
+  },
+  {
+   "path": "src/earthtides/data/love_PREM_allwaves.json",
+   "sha256": "3e8019d87fdb1b77d9f32dc905114d4d314a78f125c3a9a4c101505f80babe90"
+  },
+  {
+   "path": "results/paper1_table_anelastic_level.txt",
+   "sha256": "eeb606871f7a2e7bc2edf6e74fc50f2f3c54889e094e0d5a80b3063f4821e4fc"
   }
  ],
  "outputs": [
   {
    "path": "results/mathews1995_factor2.txt",
-   "sha256": "43fe9e3df583a12730e5af9021a8d83d6aedb3a08f9234a8d3f170088bf4fbcd"
+   "sha256": "9f7ae563423154ab487167bdc58483285909f36e57cec1ad991cc3ef4b608d82"
   }
  ],
- "start": "2026-11-16T07:21:33",
- "end": "2026-11-16T07:21:55",
- "wall_s": 21.6,
+ "start": "2026-11-21T10:00:01",
+ "end": "2026-11-21T10:00:37",
+ "wall_s": 36.0,
  "peak_rss_mb": {
-  "self": 78.2,
-  "children_max": 515.7
+  "self": 78.6,
+  "children_max": 488.8
  },
  "host": "Mac",
  "python": "3.14.6"
