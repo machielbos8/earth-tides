@@ -111,8 +111,8 @@ If you use earth-tides in your research, please cite:
 > Bos, M.S. (2026). Body tides of a flattened, rotating, non-hydrostatic Earth:
 > a transparent numerical model. In preparation for *Physics of the Earth and Planetary Interiors*.
 
-and the software with its version, for example: Bos, M.S. (2026). earth-tides, version 1.1.2
-(software), Zenodo, doi:10.5281/zenodo.24379825 (every version has its own DOI;
+and the software with its version, for example: Bos, M.S. (2026). earth-tides, version 1.1.3
+(software), Zenodo, doi:10.5281/zenodo.24435280 (every version has its own DOI;
 doi:10.5281/zenodo.23280927 stands for all versions and resolves to the latest);
 `earthtides.__version__` and the `metadata` of every Love-number table record the version used.
 

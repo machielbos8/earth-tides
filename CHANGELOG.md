@@ -1,6 +1,6 @@
 # Changelog of earth-tides
 
-## 1.1.3 (unreleased, with the manual version 1.1)
+## 1.1.3 (2026-11-22, with the manual version 1.1)
 
 **Reproduction package.** New jobs in `paper_scripts/run_all.py` for the scripts behind the numbers added to
 the paper since 1.1.2: quick `wahr1981_to_iers`, `l1_published`, `ddw_offset_candidates`, `table_resonance`
