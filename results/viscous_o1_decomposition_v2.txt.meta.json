@@ -1,0 +1,83 @@
+{
+ "id": "20261126T183200-viscous_o1_decomposition_v2-3494",
+ "status": "ok",
+ "purpose": "Re h0 at O1 against delta, refined: pole from a near-FCN sweep, background quadratic",
+ "script": "scripts/viscous_o1_decomposition_v2.py",
+ "command": "python scripts/viscous_o1_decomposition_v2.py",
+ "params": {
+  "o1_side": [
+   0.9269979722517718,
+   0.935,
+   0.94,
+   0.945,
+   0.95,
+   0.955,
+   0.96,
+   0.965,
+   0.97,
+   0.975,
+   0.982,
+   0.988
+  ],
+  "offsets": [
+   -2,
+   -1,
+   -0.5,
+   0,
+   0.5,
+   1,
+   2,
+   3,
+   4
+  ],
+  "deltas": [
+   3000.0,
+   2000.0,
+   1400.0,
+   1000.0,
+   750.0,
+   500.0
+  ]
+ },
+ "git": {
+  "commit": "31e4835da8f5e0c395b028cbc57e47a33341358b",
+  "dirty": [
+   "docs/lab_notes/earthtides_lab_notes.md",
+   "paper_pepi/figures/fig_delta_dependence.pdf",
+   "paper_pepi/figures/fig_delta_dependence.pdf.meta.json",
+   "results/LEDGER.jsonl",
+   "results/viscous_delta_dependence.txt",
+   "results/viscous_delta_dependence.txt.meta.json",
+   "scripts/viscous_delta_dependence.py"
+  ],
+  "script_untracked": true,
+  "script_dirty": false,
+  "script_sha256": "354df70ad26c7630e70cf8ea7d5c1ac6d097b7593d5b04e9005f6adf70230d32"
+ },
+ "env": {},
+ "inputs": [
+  {
+   "path": "results/viscous_o1_decomposition.txt",
+   "sha256": "b5254c9d3ee46754034e5b99d4b022ea84f297324f4544d80424590edd739130"
+  },
+  {
+   "path": "tools/stored_tables/love_PREM_hydrostatic_viscous.toml",
+   "sha256": "c799118ad537d81aefc5e67f19aa20c9e5d3c2097b0b15836e3aba7ede29b377"
+  }
+ ],
+ "outputs": [
+  {
+   "path": "results/viscous_o1_decomposition_v2.txt",
+   "sha256": "eff88236b41916dbdef16db0156edf1fb11bd3dd06b3a874baa2e64ca7609fbe"
+  }
+ ],
+ "start": "2026-11-26T18:32:00",
+ "end": "2026-11-26T19:26:20",
+ "wall_s": 3260.7,
+ "peak_rss_mb": {
+  "self": 4698.7,
+  "children_max": 8.8
+ },
+ "host": "Mac",
+ "python": "3.14.6"
+}

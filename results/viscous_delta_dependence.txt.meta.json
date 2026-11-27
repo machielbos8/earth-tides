@@ -1,13 +1,19 @@
 {
- "id": "20261121T171350-viscous_delta_dependence-0814",
+ "id": "20261127T112204-viscous_delta_dependence-8636",
  "status": "ok",
- "purpose": "mock review 6 M3: Love numbers of the viscous core vs delta (1000-250 m), out-of-sample test",
+ "purpose": "mock review 6 M3: Love numbers of the viscous core vs delta (3000-250 m), out-of-sample test, core K 72",
  "script": "scripts/viscous_delta_dependence.py",
- "command": "python scripts/viscous_delta_dependence.py",
+ "command": "python scripts/viscous_delta_dependence.py --plot-only",
  "params": {
   "deltas": [
+   3000.0,
+   2000.0,
+   1400.0,
+   1200.0,
    1000.0,
+   875.0,
    750.0,
+   625.0,
    500.0,
    350.0,
    250.0
@@ -16,14 +22,22 @@
    1000.0,
    750.0,
    500.0
-  ]
+  ],
+  "K": 72,
+  "plot_only": true
  },
  "git": {
-  "commit": "97c4ec05627543e153008b4b5ce1507c129d46fd",
-  "dirty": [],
+  "commit": "5886bf573ef65426d57310ec9c14019e366bd6e4",
+  "dirty": [
+   "paper_pepi/figures/fig_delta_dependence.pdf",
+   "paper_pepi/figures/fig_delta_dependence.pdf.meta.json",
+   "results/LEDGER.jsonl",
+   "results/viscous_delta_dependence.txt.meta.json",
+   "scripts/viscous_delta_dependence.py"
+  ],
   "script_untracked": false,
-  "script_dirty": false,
-  "script_sha256": "9bade3edaac11d89e84902ba987be8425c8e6f33d4d10da1f6b69b47745c57dc"
+  "script_dirty": true,
+  "script_sha256": "dc4772921af5f1a51a7ed2ca77c49a201e49e01fa0fa1a6dd3bd685918438351"
  },
  "env": {},
  "inputs": [
@@ -35,20 +49,20 @@
  "outputs": [
   {
    "path": "results/viscous_delta_dependence.txt",
-   "sha256": "2f9a4657a17511959fc1328137969c3772a6118d1a7e3100544a239a0b1c3668"
+   "sha256": "8379d838a3e1e87d3e2ef60ac65f81ebb5cf3e0d961a4c0844f82b226f99586a"
   },
   {
    "path": "paper_pepi/figures/fig_delta_dependence.pdf",
-   "sha256": "2692bc14dfe1df42c7715a92077c6d26923c91c7865c9477f71a634e94548471"
+   "sha256": "b0003506af4b4d2a397d473ece78024e5ca6aa97b23dd5659c06876cf7f16906"
   }
  ],
- "start": "2026-11-21T17:13:50",
- "end": "2026-11-21T17:14:05",
- "wall_s": 15.3,
+ "start": "2026-11-27T11:22:04",
+ "end": "2026-11-27T11:22:22",
+ "wall_s": 18.3,
  "peak_rss_mb": {
-  "self": 182.0,
-  "children_max": 37.3
+  "self": 155.5,
+  "children_max": 9.0
  },
- "host": "Linux (28 GB)",
- "python": "3.14.4"
+ "host": "Mac.lan",
+ "python": "3.14.6"
 }

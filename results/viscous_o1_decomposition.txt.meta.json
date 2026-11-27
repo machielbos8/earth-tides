@@ -1,0 +1,63 @@
+{
+ "id": "20261126T174526-viscous_o1_decomposition-2396",
+ "status": "ok",
+ "purpose": "Re h0 at O1 against delta: FCN term or background? (Fig. S7 follow-up)",
+ "script": "scripts/viscous_o1_decomposition.py",
+ "command": "python scripts/viscous_o1_decomposition.py",
+ "params": {
+  "sweep": [
+   0.9269979722517718,
+   0.935,
+   0.945,
+   0.955,
+   0.965,
+   0.975,
+   0.982,
+   0.988
+  ],
+  "deltas": [
+   3000.0,
+   2000.0,
+   1400.0,
+   1000.0,
+   750.0,
+   500.0
+  ]
+ },
+ "git": {
+  "commit": "31e4835da8f5e0c395b028cbc57e47a33341358b",
+  "dirty": [
+   "paper_pepi/figures/fig_delta_dependence.pdf",
+   "paper_pepi/figures/fig_delta_dependence.pdf.meta.json",
+   "results/LEDGER.jsonl",
+   "results/viscous_delta_dependence.txt",
+   "results/viscous_delta_dependence.txt.meta.json",
+   "scripts/viscous_delta_dependence.py"
+  ],
+  "script_untracked": true,
+  "script_dirty": false,
+  "script_sha256": "769c361f5bb50dcfc8baa226a48994a8d157e87630388fecafcf84ee4852f70d"
+ },
+ "env": {},
+ "inputs": [
+  {
+   "path": "tools/stored_tables/love_PREM_hydrostatic_viscous.toml",
+   "sha256": "c799118ad537d81aefc5e67f19aa20c9e5d3c2097b0b15836e3aba7ede29b377"
+  }
+ ],
+ "outputs": [
+  {
+   "path": "results/viscous_o1_decomposition.txt",
+   "sha256": "b5254c9d3ee46754034e5b99d4b022ea84f297324f4544d80424590edd739130"
+  }
+ ],
+ "start": "2026-11-26T17:45:26",
+ "end": "2026-11-26T18:17:46",
+ "wall_s": 1940.2,
+ "peak_rss_mb": {
+  "self": 4335.5,
+  "children_max": 8.8
+ },
+ "host": "Mac",
+ "python": "3.14.6"
+}

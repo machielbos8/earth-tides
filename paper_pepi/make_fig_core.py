@@ -59,6 +59,34 @@ GAP = 0.004            # [cpsd] off-scale values closer than this share one labe
 BAND_VISC = 12          # banded angular coupling of the K 96 sweep (TidalSolver(band=12))
 
 
+LIMIT_DELTAS = (1, 0.75, 0.5)   # [km] quadratic extrapolation to delta -> 0, as for the stored tables
+
+
+def limit_curve(vis):
+    """The limit delta -> 0 of the K 96 viscous core in the O1 window: the delta = 1 km sweep and the window sweeps
+    at 0.75 and 0.5 km (scripts/convergence_viscous_coreK.py ... --window 0.90 0.95, cupra 2026-11-26), Lagrange
+    through the three deltas at each frequency (weights 3, -8, 6). Rows m, sigma, ..., h0, h2 as the sweeps."""
+    files = [Path(fc.tagged(RES / f'convergence_viscous_coreK96_N30_d{d:g}_s{STEP}_b{BAND_VISC}_w0.9-0.95.txt'))
+             for d in LIMIT_DELTAS[1:]]
+    if not all(f.exists() for f in files):
+        print('limit curve: window sweeps not (yet) in results/, skipped')
+        return None
+    rows = [vis[(vis[:, 0] == 1) & (vis[:, 1] >= 0.9 - 1e-9) & (vis[:, 1] <= 0.95 + 1e-9)]]
+    rows += [np.genfromtxt(f, skip_header=1, usecols=range(9)) for f in files]
+    key = lambda r: (int(r[0]), round(r[1], 6))
+    tabs = [{key(r): r for r in R if not np.isnan(r[4])} for R in rows]
+    common = sorted(set(tabs[0]) & set(tabs[1]) & set(tabs[2]))
+    w = np.array([3.0, -8.0, 6.0])          # Lagrange to 0 through 1, 0.75, 0.5 km
+    out = np.array([[*k, *(w @ np.array([tabs[i][k][4:6] for i in range(3)]))] for k in common])
+    print(f'limit curve: {len(out)} frequencies')
+    v1 = {k: r for k, r in tabs[0].items()}
+    for lo, hi in ((0.900, 0.915), (0.915, 0.950)):   # quoted in the caption of Fig. 4 (2026-11-27)
+        sel = [r for r in out if lo - 1e-9 <= r[1] < hi - 1e-9 or (hi == 0.95 and abs(r[1] - hi) < 1e-9)]
+        d = np.array([[abs(r[2] - v1[(1, round(r[1], 6))][4]), abs(r[3] - v1[(1, round(r[1], 6))][5])] for r in sel])
+        print(f'  {lo:.3f}-{hi:.3f} cpsd: max |limit - delta 1 km|: h0 {d[:, 0].max():.1e}, h2 {d[:, 1].max():.1e}')
+    return out                               # columns m, sigma, h0, h2
+
+
 def sweep():
     # inviscid and viscous core at the same per-layer resolution (Machiel: compare like with like)
     def load(d, Ks, band=None):   # the fine frequency step (0.0005 cpsd) where it exists, else the 0.0025 grid
@@ -67,6 +95,7 @@ def sweep():
                                        Path(fc.tagged(RES / f'convergence_viscous_coreK{K}_N30_d{d}{b}.txt'))) if q.exists())
         return np.vstack([np.genfromtxt(f(K), skip_header=1, usecols=range(9)) for K in Ks])
     inv, vis = load(0, CORE_K), load(DELTA_SWEEP, CORE_K_VISC, BAND_VISC)
+    lim0 = limit_curve(vis)          # the limit delta -> 0 in the O1 window (2026-11-26; None if not computed)
     # 2026-11-18 (Machiel): h(0) - 0.6 above h(2): the spikes have the same absolute size in both; h(2) only
     # looks so variable because it is a small number. h(0) axis = viscous range + 25 % (at O1 the FCN slope).
     fig, axs = plt.subplots(2, 2, figsize=(W2COL, 4.8), sharex='col')
@@ -107,6 +136,10 @@ def sweep():
                                 xytext=(-3 if right else 3, -4 if top else 4), textcoords='offset points',
                                 ha='right' if right else 'left', va='top' if top else 'bottom', fontsize=6,
                                 color=c, annotation_clip=True)
+            if lim0 is not None and m == 1:     # the limit delta -> 0 (what the tables give)
+                c0 = 2 if col == 4 else 3
+                ax.plot(lim0[:, 1], (lim0[:, c0] - off) * 1e4, '-', color=C3, lw=0.9,
+                        label=r'viscous, $\delta\to0$')
             ax.axvline(ft, color=MUTED, lw=0.6, ls=':')
             ax.text(ft, lim[0] + 0.05 * (lim[1] - lim[0]), ' ' + tide, va='bottom', ha='left', fontsize=7,
                     color=MUTED)

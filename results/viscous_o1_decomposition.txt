@@ -1,0 +1,32 @@
+h0 and k of the viscous core at O1 split into background and FCN term, per delta (stored-table set-up,
+core K 72); fit c0 + c1 (s - s_O1) + R / (s - p) over s = 0.9270, 0.9350, 0.9450, 0.9550, 0.9650, 0.9750, 0.9820, 0.9880 cycles per sidereal day
+
+h0  delta   3000 m: pole 1.002455+2.456e-03i (FCN 407.3 sd)  R +1.7988e-04-5.657e-07i  fit rms 0.586e-6  O1: total 0.6067626-0.0027099i  background 0.6091444-0.0027950i  FCN -0.0023811+0.0000850i
+k   delta   3000 m: pole 1.002452+2.460e-03i (FCN 407.8 sd)  R +9.0746e-05-3.810e-07i  fit rms 0.292e-6  O1: total 0.2997948-0.0015434i  background 0.3009964-0.0015876i  FCN -0.0012012+0.0000442i
+h0  delta   2000 m: pole 1.002389+1.607e-03i (FCN 418.6 sd)  R +1.8022e-04-5.547e-07i  fit rms 0.465e-6  O1: total 0.6067568-0.0027389i  background 0.6091465-0.0027973i  FCN -0.0023892+0.0000583i
+k   delta   2000 m: pole 1.002384+1.611e-03i (FCN 419.5 sd)  R +9.0901e-05-3.745e-07i  fit rms 0.232e-6  O1: total 0.2997919-0.0015581i  background 0.3009973-0.0015889i  FCN -0.0012052+0.0000307i
+h0  delta   1400 m: pole 1.002346+1.111e-03i (FCN 426.3 sd)  R +1.8040e-04-3.582e-07i  fit rms 0.282e-6  O1: total 0.6067531-0.0027569i  background 0.6091470-0.0027968i  FCN -0.0023936+0.0000400i
+k   delta   1400 m: pole 1.002339+1.113e-03i (FCN 427.4 sd)  R +9.0984e-05-2.764e-07i  fit rms 0.142e-6  O1: total 0.2997900-0.0015672i  background 0.3009975-0.0015887i  FCN -0.0012073+0.0000215i
+h0  delta   1000 m: pole 1.002315+7.936e-04i (FCN 432.0 sd)  R +1.8052e-04-1.879e-09i  fit rms 0.320e-6  O1: total 0.6067504-0.0027691i  background 0.6091471-0.0027940i  FCN -0.0023966+0.0000253i
+k   delta   1000 m: pole 1.002308+7.954e-04i (FCN 433.3 sd)  R +9.1040e-05-9.976e-08i  fit rms 0.160e-6  O1: total 0.2997887-0.0015734i  background 0.3009975-0.0015873i  FCN -0.0012087+0.0000141i
+h0  delta    750 m: pole 1.002296+5.990e-04i (FCN 435.5 sd)  R +1.8063e-04+2.626e-07i  fit rms 0.393e-6  O1: total 0.6067485-0.0027764i  background 0.6091475-0.0027916i  FCN -0.0023988+0.0000156i
+k   delta    750 m: pole 1.002289+6.003e-04i (FCN 436.9 sd)  R +9.1091e-05+3.210e-08i  fit rms 0.194e-6  O1: total 0.2997878-0.0015771i  background 0.3009977-0.0015861i  FCN -0.0012098+0.0000092i
+h0  delta    500 m: pole 1.002279+3.982e-04i (FCN 438.7 sd)  R +1.8078e-04+3.810e-07i  fit rms 0.524e-6  O1: total 0.6067468-0.0027830i  background 0.6091486-0.0027906i  FCN -0.0024013+0.0000076i
+k   delta    500 m: pole 1.002272+3.994e-04i (FCN 440.2 sd)  R +9.1157e-05+9.426e-08i  fit rms 0.252e-6  O1: total 0.2997869-0.0015805i  background 0.3009981-0.0015856i  FCN -0.0012110+0.0000052i
+
+h0: the parts at O1 against delta (1e-6; relative to their values at the thinnest delta), and a quadratic fit in delta [km]: slope per km, curvature per km2
+  total      real 3000: +15.859 2000:  +9.999 1400:  +6.326 1000:  +3.613 750:  +1.758 500:  +0.000   slope  +7.672  curv  -0.383
+  total      imag 3000: +73.108 2000: +44.109 1400: +26.131 1000: +13.956 750:  +6.644 500:  +0.000   slope +29.489  curv  -0.010
+  background real 3000:  -4.138 2000:  -2.034 1400:  -1.550 1000:  -1.473 750:  -1.043 500:  +0.000   slope  -1.019  curv  -0.117
+  background imag 3000:  -4.435 2000:  -6.751 1400:  -6.233 1000:  -3.399 750:  -0.986 500:  +0.000   slope -12.473  curv  +3.006
+  FCN term   real 3000: +20.221 2000: +12.074 1400:  +7.661 1000:  +4.735 750:  +2.530 500:  +0.000   slope  +8.371  curv  -0.127
+  FCN term   imag 3000: +77.355 2000: +50.657 1400: +32.401 1000: +17.636 750:  +7.953 500:  +0.000   slope +41.809  curv  -3.023
+
+k: the parts at O1 against delta (1e-6; relative to their values at the thinnest delta), and a quadratic fit in delta [km]: slope per km, curvature per km2
+  total      real 3000:  +7.865 2000:  +4.955 1400:  +3.131 1000:  +1.786 750:  +0.869 500:  +0.000   slope  +3.793  curv  -0.186
+  total      imag 3000: +37.116 2000: +22.397 1400: +13.282 1000:  +7.110 750:  +3.395 500:  +0.000   slope +14.989  curv  -0.012
+  background real 3000:  -1.773 2000:  -0.831 1400:  -0.643 1000:  -0.638 750:  -0.461 500:  +0.000   slope  -0.357  curv  -0.070
+  background imag 3000:  -2.021 2000:  -3.249 1400:  -3.040 1000:  -1.674 750:  -0.497 500:  +0.000   slope  -6.133  curv  +1.498
+  FCN term   real 3000:  +9.759 2000:  +5.820 1400:  +3.684 1000:  +2.264 750:  +1.205 500:  +0.000   slope  +4.018  curv  -0.054
+  FCN term   imag 3000: +39.040 2000: +25.544 1400: +16.336 1000:  +8.918 750:  +4.046 500:  +0.000   slope +21.044  curv  -1.512
+

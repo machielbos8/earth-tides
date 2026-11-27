@@ -1,0 +1,39 @@
+h0 and k at O1: FCN term from the pole and residue measured next to the FCN, background = the rest on the
+O1 side (0.9270, 0.9350, 0.9400, 0.9450, 0.9500, 0.9550, 0.9600, 0.9650, 0.9700, 0.9750, 0.9820, 0.9880 cycles per sidereal day) fitted by a quadratic in s;
+stored-table set-up, core K 72
+
+h0  delta   3000 m: near-FCN 7 freq 1.00123-1.01228, fit rms 2.783e-6: pole 1.002435+2.536e-03i (FCN 410.6 sd), R +1.81331e-04-1.417e-07i; O1 side: background quadratic rms 6.986e-6
+k   delta   3000 m: near-FCN 7 freq 1.00123-1.01228, fit rms 1.325e-6: pole 1.002435+2.536e-03i (FCN 410.6 sd), R +9.14384e-05-2.017e-07i; O1 side: background quadratic rms 3.334e-6
+h0  delta   2000 m: near-FCN 8 freq 1.00078-1.00882, fit rms 5.407e-6: pole 1.002350+1.689e-03i (FCN 425.5 sd), R +1.81571e-04-7.632e-08i; O1 side: background quadratic rms 8.162e-6
+k   delta   2000 m: near-FCN 8 freq 1.00078-1.00882, fit rms 2.541e-6: pole 1.002350+1.689e-03i (FCN 425.5 sd), R +9.15394e-05-1.716e-07i; O1 side: background quadratic rms 3.859e-6
+h0  delta   1400 m: near-FCN 8 freq 1.00123-1.00679, fit rms 4.256e-6: pole 1.002299+1.182e-03i (FCN 435.0 sd), R +1.81490e-04-3.424e-08i; O1 side: background quadratic rms 8.055e-6
+k   delta   1400 m: near-FCN 8 freq 1.00123-1.00679, fit rms 1.965e-6: pole 1.002299+1.182e-03i (FCN 435.0 sd), R +9.14867e-05-1.426e-07i; O1 side: background quadratic rms 3.750e-6
+h0  delta   1000 m: near-FCN 9 freq 1.00073-1.00549, fit rms 7.507e-6: pole 1.002264+8.441e-04i (FCN 441.7 sd), R +1.81421e-04+6.864e-08i; O1 side: background quadratic rms 7.559e-6
+k   delta   1000 m: near-FCN 9 freq 1.00073-1.00549, fit rms 3.397e-6: pole 1.002264+8.440e-04i (FCN 441.7 sd), R +9.14436e-05-8.293e-08i; O1 side: background quadratic rms 3.451e-6
+h0  delta    750 m: near-FCN 9 freq 1.00110-1.00469, fit rms 4.796e-6: pole 1.002243+6.331e-04i (FCN 445.9 sd), R +1.81334e-04+2.053e-07i; O1 side: background quadratic rms 6.980e-6
+k   delta    750 m: near-FCN 9 freq 1.00110-1.00469, fit rms 2.136e-6: pole 1.002243+6.330e-04i (FCN 445.9 sd), R +9.14002e-05-9.370e-09i; O1 side: background quadratic rms 3.135e-6
+h0  delta    500 m: near-FCN 9 freq 1.00148-1.00388, fit rms 2.409e-6: pole 1.002221+4.226e-04i (FCN 450.2 sd), R +1.81289e-04+3.659e-07i; O1 side: background quadratic rms 6.580e-6
+k   delta    500 m: near-FCN 9 freq 1.00148-1.00388, fit rms 1.059e-6: pole 1.002221+4.226e-04i (FCN 450.2 sd), R +9.13775e-05+7.481e-08i; O1 side: background quadratic rms 2.909e-6
+
+h0: at O1 against delta (1e-6, relative to 500 m) and quadratic fit in delta [km]: slope per km, curvature per km2
+  total      real 3000: +15.859 2000:  +9.999 1400:  +6.326 1000:  +3.613 750:  +1.758 500:  +0.000   slope  +7.672  curv  -0.383
+  total      imag 3000: +73.108 2000: +44.109 1400: +26.131 1000: +13.956 750:  +6.644 500:  +0.000   slope +29.489  curv  -0.010
+  FCN term   real 3000:  +9.023 2000:  +1.571 1400:  +0.367 1000:  -0.127 750:  +0.184 500:  +0.000   slope  -4.663  curv  +2.311
+  FCN term   imag 3000: +73.910 2000: +46.336 1400: +29.604 1000: +17.442 750:  +8.873 500:  +0.000   slope +35.385  curv  -1.738
+  background real 3000:  +6.836 2000:  +8.428 1400:  +5.960 1000:  +3.740 750:  +1.573 500:  +0.000   slope +12.335  curv  -2.693
+  background imag 3000:  -0.802 2000:  -2.227 1400:  -3.472 1000:  -3.487 750:  -2.229 500:  +0.000   slope  -5.896  curv  +1.727
+  pole: Re slope +8.705e-05 curv -3.691e-07, Im slope +8.425e-04 curv +8.275e-07 (cycles per sidereal day per km, km2)
+  residue: slope +5.648e-07-6.164e-07i  curv -1.526e-07+1.239e-07i (per km, km2)
+  FCN term with R frozen (pole shift only): Re slope  +2.743 curv  +0.285; Im slope +27.052 curv  -0.051
+
+k: at O1 against delta (1e-6, relative to 500 m) and quadratic fit in delta [km]: slope per km, curvature per km2
+  total      real 3000:  +7.865 2000:  +4.955 1400:  +3.131 1000:  +1.786 750:  +0.869 500:  +0.000   slope  +3.793  curv  -0.186
+  total      imag 3000: +37.116 2000: +22.397 1400: +13.282 1000:  +7.110 750:  +3.395 500:  +0.000   slope +14.989  curv  -0.012
+  FCN term   real 3000:  +4.069 2000:  +0.562 1400:  +0.101 1000:  -0.050 750:  +0.099 500:  +0.000   slope  -2.367  curv  +1.111
+  FCN term   imag 3000: +37.542 2000: +23.671 1400: +15.130 1000:  +8.895 750:  +4.514 500:  +0.000   slope +18.255  curv  -0.959
+  background real 3000:  +3.796 2000:  +4.394 1400:  +3.030 1000:  +1.837 750:  +0.770 500:  +0.000   slope  +6.161  curv  -1.297
+  background imag 3000:  -0.426 2000:  -1.274 1400:  -1.848 1000:  -1.785 750:  -1.120 500:  +0.000   slope  -3.266  curv  +0.947
+  pole: Re slope +8.719e-05 curv -4.108e-07, Im slope +8.425e-04 curv +8.513e-07 (cycles per sidereal day per km, km2)
+  residue: slope +2.877e-07-3.427e-07i  curv -7.293e-08+6.901e-08i (per km, km2)
+  FCN term with R frozen (pole shift only): Re slope  +1.401 curv  +0.143; Im slope +13.633 curv  -0.026
+

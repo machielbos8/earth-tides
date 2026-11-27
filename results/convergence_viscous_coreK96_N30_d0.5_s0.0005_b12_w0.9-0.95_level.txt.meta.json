@@ -1,0 +1,57 @@
+{
+ "id": "20261126T222547-convergence_viscous_coreK-7840",
+ "status": "ok",
+ "purpose": "core-K sweep, core K 96 N 30, delta 0.5 km, step 0.0005 cpsd",
+ "script": "scripts/convergence_viscous_coreK.py",
+ "command": "python scripts/convergence_viscous_coreK.py 96 30 0.5 2 0.0005 --band 12 --figure level --window 0.90 0.95 --after 587649",
+ "params": {
+  "K_core": 96,
+  "N_core": 30,
+  "delta_km": 0.5,
+  "step": 0.0005,
+  "workers": 2,
+  "band": 12,
+  "window": [
+   0.9,
+   0.95
+  ],
+  "figure": "level",
+  "neutral": false,
+  "split": 1,
+  "interior_N": null,
+  "solid_P": null
+ },
+ "git": {
+  "commit": "f316f190a717618919e5230ab8e22f634ad0148b",
+  "dirty": [
+   "results/LEDGER.jsonl"
+  ],
+  "script_untracked": false,
+  "script_dirty": false,
+  "script_sha256": "dbf8576aa5fc176cf2b2dbca97059fecafdce21d4a0f1e0cfdd44d3def955c39"
+ },
+ "env": {
+  "VECLIB_MAXIMUM_THREADS": "1"
+ },
+ "inputs": [
+  {
+   "path": "data/PREM.dat",
+   "sha256": "8816a5244429ba2d683440bf1a82ee7b8add42811693be5007a9b4afd298dfa0"
+  }
+ ],
+ "outputs": [
+  {
+   "path": "results/convergence_viscous_coreK96_N30_d0.5_s0.0005_b12_w0.9-0.95_level.txt",
+   "sha256": "a853b92d43626baa61613eb95165c95d555037686e081142c1a48cc95020bac7"
+  }
+ ],
+ "start": "2026-11-26T22:25:47",
+ "end": "2026-11-27T00:08:41",
+ "wall_s": 6174.2,
+ "peak_rss_mb": {
+  "self": 58.9,
+  "children_max": 58.2
+ },
+ "host": "Linux (28 GB)",
+ "python": "3.14.4"
+}

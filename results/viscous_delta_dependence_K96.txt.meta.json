@@ -1,0 +1,51 @@
+{
+ "id": "20261122T070501-viscous_delta_dependence-6241",
+ "status": "ok",
+ "purpose": "mock review 6 M3: Love numbers of the viscous core vs delta (1000-250 m), out-of-sample test, core K 96",
+ "script": "scripts/viscous_delta_dependence.py",
+ "command": "python scripts/viscous_delta_dependence.py --K 96",
+ "params": {
+  "deltas": [
+   1000.0,
+   750.0,
+   500.0,
+   350.0,
+   250.0
+  ],
+  "fit": [
+   1000.0,
+   750.0,
+   500.0
+  ],
+  "K": 96
+ },
+ "git": {
+  "commit": "f93b27fdb450f54c05d90853b2e1df6954835b82",
+  "dirty": [],
+  "script_untracked": false,
+  "script_dirty": false,
+  "script_sha256": "329e4c7537b48dba198dba5c7c8df123c08a9bae083465df2bd2ba186f067a92"
+ },
+ "env": {},
+ "inputs": [
+  {
+   "path": "tools/stored_tables/love_PREM_hydrostatic_viscous.toml",
+   "sha256": "c799118ad537d81aefc5e67f19aa20c9e5d3c2097b0b15836e3aba7ede29b377"
+  }
+ ],
+ "outputs": [
+  {
+   "path": "results/viscous_delta_dependence_K96.txt",
+   "sha256": "394081168e3a371072e7846a7d79f7a67e47e1399e450f65d56cd9ed5fd51883"
+  }
+ ],
+ "start": "2026-11-22T07:05:01",
+ "end": "2026-11-22T07:05:13",
+ "wall_s": 12.4,
+ "peak_rss_mb": {
+  "self": 145.7,
+  "children_max": 36.9
+ },
+ "host": "Linux (28 GB)",
+ "python": "3.14.4"
+}

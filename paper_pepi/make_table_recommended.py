@@ -60,6 +60,14 @@ def fmt(x):
     return '$-$' + s[1:] if s.startswith('-') else s[1:]
 
 
+SIDEREAL = 1.0027379                      # cycles per day in one cycle per sidereal day
+WINDOW = (0.98, 1.02)                      # next to the resonance [cycles per sidereal day]: rows set in italics
+
+
+def italic(cells):
+    return [r'\textit{' + c + '}' if c else c for c in cells]
+
+
 def main(run):
     t = json.loads(TABLE.read_text())
     md = t['metadata']
@@ -74,24 +82,30 @@ def main(run):
             e = dict(e, **v['table_s1'])
         re_ = [fmt(e[k][0]) if k in e else '' for k, _ in KEYS]
         im_ = [fmt(e[k][1]) if k in e else '' for k, _ in KEYS]
-        rows.append(f'{name} & {e["f_cpd"]:.6f} & Re & ' + ' & '.join(re_) + r' \\')
-        rows.append(r' & & Im & ' + ' & '.join(im_) + r' \\')
+        head_re, head_im = [name, f'{e["f_cpd"]:.6f}', 'Re'], ['', '', 'Im']
+        if WINDOW[0] <= e['f_cpd'] / SIDEREAL <= WINDOW[1]:          # next to the resonance (2026-11-26)
+            head_re, head_im, re_, im_ = italic(head_re), italic(head_im), italic(re_), italic(im_)
+        rows.append(' & '.join(head_re + re_) + r' \\')
+        rows.append(' & '.join(head_im + im_) + r' \\')
     VERSION = '1.1.3'          # the viscous-limit tables (2026-11-21); the package metadata still says 1.1.2 until the release
     cap = (r'Recommended degree-2 Love numbers (definition of \citet{mathews1995}, conventions of '
            r'Section~\ref{M-sec:love}; $h$, $l$ and $k$ at the equatorial radius): anelastic PREM '
            r'(Section~\ref{M-sec:anelastic}) on the level figure, non-hydrostatic with the excess $J_2$ of '
            r'\citet{chambat2010} and the excess dynamical ellipticity of the core that puts the free core nutation '
-           r'at the observed 431.4 sidereal days ($\Delta e_f/e_f=4.86$ per cent), viscous core in the limit '
-           r'of vanishing viscosity (next to the resonance, between 0.98 and 1.02 cycles per sidereal day, with the '
-           r'damping of the slipping core; there and at Q$_1$, O$_1$, OO$_1$ with its non-hydrostatic part). Frequencies in cycles per day. An excerpt of the table of every wave of '
-           r'the Tamura (1987) catalogue stored with the software (data/love\_PREM\_allwaves.json, version '
-           + VERSION + r'), except Q$_1$, O$_1$ and OO$_1$, which that table takes from the slipping core and '
-           r'which are here the viscous limit solved at their frequencies (they differ from the stored values by '
-           r'at most ' + f'{dmax * 1e5:.0f}' + r'$\times10^{-5}$). Next to the resonance the values depend steeply on the frequency: at $\psi_1$ '
+           r'at the observed 431.4 sidereal days ($\Delta e_f/e_f=4.86$ per cent). The liquid core is the viscous limit '
+           r'(vanishing viscosity) in the long-period and semidiurnal bands, next to the resonance (between 0.98 and '
+           r'1.02 cycles per sidereal day, there with the damping of the slipping core) and at Q$_1$, O$_1$ and OO$_1$; '
+           r'elsewhere in the diurnal band it is the slipping core, which agrees with the viscous limit there. In the '
+           r'diurnal band the non-hydrostatic part is taken from the slipping core. Frequencies in cycles per day. '
+           r'An excerpt of the table of every wave of the Tamura (1987) catalogue stored with the software '
+           r'(data/love\_PREM\_allwaves.json, version ' + VERSION + r'); that table takes Q$_1$, O$_1$ and OO$_1$ from '
+           r'the slipping core, and they differ from the values here by at most ' + f'{dmax * 1e5:.0f}' + r'$\times10^{-5}$. '
+           r'Next to the resonance the values depend steeply on the frequency: at $\psi_1$ '
            r'$h^{(0)}$ changes by $1\times10^{-4}$ per $10^{-7}$ cycles per day. Between 0.98 and 1.02 cycles per '
-           r'sidereal day the values contain only the anelastic damping of the free core nutation, not its observed '
-           r'damping, and are model values rather than recommendations; Table~\ref{tab:resonance} gives the poles '
-           r'and residues to add it.')
+           r'sidereal day (italic) the values contain only the anelastic damping of the free core nutation, not its '
+           r'observed damping, and are model values rather than recommendations: in this window, use for applications '
+           r'the resonance formula of the Conventions, or add the observed damping with the poles and residues of '
+           r'Table~\ref{tab:resonance}.')
     cols = 'lrl' + 'r' * len(KEYS)
     out = [r'\begin{table*}', r'\caption{' + cap + '}', r'\label{tab:recommended}', r'\small',
            r'\setlength{\tabcolsep}{4pt}', r'\begin{tabular}{@{}' + cols + '@{}}', r'\toprule',
