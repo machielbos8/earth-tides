@@ -1,6 +1,6 @@
 # Changelog of earth-tides
 
-## 1.1.4 (in preparation, 2026-12-26)
+## 1.1.4 (2026-12-26)
 
 **Ocean loading time series.** New program `otide` and module `earthtides.otide`, a successor of the IERS program HARDISP:
 displacement or gravity from amplitudes and phase lags in a BLQ or JSON file (for example of otl.teromovigo.com), with the Tamura
