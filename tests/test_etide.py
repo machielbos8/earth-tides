@@ -16,7 +16,9 @@
 #===============================================================================
 import numpy as np
 
-from earthtides.etide import LoveModel, Tamura, displacement, geocentric
+import pytest
+
+from earthtides.etide import LoveModel, Tamura, displacement, displacement_reference, geocentric
 
 
 def test_equator_finite_and_continuous():
@@ -53,3 +55,31 @@ def test_lprime_hprime_follow_online_resource():
     for lat in (0.0, 45.0):
         ur, un, ue = displacement(mjd, lat, 0.0, love=_one_term(cat, 'hp', mf), degrees=(2,))
         assert abs(np.abs(ur).max() - 0.06663e-3) < 2e-7
+
+
+@pytest.mark.parametrize("love", ["iers", "mhb", "ddw", "prem"])
+def test_matrix_product_equals_reference(love):
+    """displacement() (weights x cos/sin blocks, 2026-12-11) = the original per-(n, m) loop to 1e-12."""
+    cat = Tamura()
+    L = LoveModel(cat, love)
+    mjd = 60300.0 + np.arange(0, 9000) / 24.0                  # > two blocks of 4096
+    for lat, lon in ((0.0, 10.0), (52.3, 4.9), (-33.9, 151.2), (89.9, -60.0)):
+        new = np.array(displacement(mjd, lat, lon, love=L, cat=cat))
+        ref = np.array(displacement_reference(mjd, lat, lon, love=L, cat=cat))
+        assert np.abs(new - ref).max() <= 1e-12 * np.abs(ref).max()
+
+
+def test_matrix_product_degrees_scalar_and_primes():
+    cat = Tamura()
+    for kw in (dict(degrees=(2,)), dict(degrees=(3, 4)), dict(h=500.0)):
+        new = np.array(displacement(60300.25, 40.0, 20.0, cat=cat, **kw))
+        ref = np.array(displacement_reference(60300.25, 40.0, 20.0, cat=cat, **kw))
+        assert new.shape == ref.shape and np.abs(new - ref).max() <= 1e-12 * np.abs(ref).max()
+    L = LoveModel(cat, "iers")                                 # h', l' and the zonal l(1) alone
+    for a in ("h0", "h2", "l0", "l2", "l1"):
+        getattr(L, a)[:] = 0
+    L.hp[:], L.lp[:], L.l1[(cat.n == 2) & (cat.m == 0)] = 1e-3, 2e-3 - 1e-3j, 1e-3
+    mjd = 60300.0 + np.arange(48) / 24.0
+    new = np.array(displacement(mjd, 30.0, 0.0, love=L, cat=cat))
+    ref = np.array(displacement_reference(mjd, 30.0, 0.0, love=L, cat=cat))
+    assert np.abs(ref).max() > 0 and np.abs(new - ref).max() <= 1e-12 * np.abs(ref).max()

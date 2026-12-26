@@ -1,0 +1,252 @@
+{
+ "stations": [
+  {
+   "name": "BRST",
+   "lat": 48.3805,
+   "lon": -4.4966,
+   "H": 14.248,
+   "N": 51.552,
+   "otl": {
+    "m2": {
+     "amp": [
+      841.6606074235787
+     ],
+     "pha": [
+      102.5196808796797
+     ]
+    },
+    "s2": {
+     "amp": [
+      307.9209846002419
+     ],
+     "pha": [
+      140.45703744706546
+     ]
+    },
+    "n2": {
+     "amp": [
+      167.0871944499891
+     ],
+     "pha": [
+      84.07115231511744
+     ]
+    },
+    "k2": {
+     "amp": [
+      84.59917776145313
+     ],
+     "pha": [
+      138.1312864762848
+     ]
+    },
+    "k1": {
+     "amp": [
+      27.458221527990805
+     ],
+     "pha": [
+      78.14377270954009
+     ]
+    },
+    "o1": {
+     "amp": [
+      25.674044463576504
+     ],
+     "pha": [
+      -30.02011352232477
+     ]
+    },
+    "p1": {
+     "amp": [
+      8.61269938255952
+     ],
+     "pha": [
+      72.20236739130284
+     ]
+    },
+    "q1": {
+     "amp": [
+      8.413720727381305
+     ],
+     "pha": [
+      -78.10627309443427
+     ]
+    },
+    "mf": {
+     "amp": [
+      4.74165188287052
+     ],
+     "pha": [
+      -167.70973734862318
+     ]
+    },
+    "mm": {
+     "amp": [
+      2.9900774706359945
+     ],
+     "pha": [
+      -166.85447099188718
+     ]
+    },
+    "ssa": {
+     "amp": [
+      3.0494062307877448
+     ],
+     "pha": [
+      -177.6920649808931
+     ]
+    }
+   },
+   "coastline_sensitivity": 136.672,
+   "warning": "coastline-limited: the land/water mask (about 116 m) has water within 150 m of the station, so the station may lie on or at the water line of the mask; values can be wrong by tens of percent (piers, harbours, drying flats, coastline offsets)",
+   "h": 65.8
+  },
+  {
+   "name": "WTZR",
+   "lat": 49.1442,
+   "lon": 12.8789,
+   "H": 619.175,
+   "N": 46.825,
+   "otl": {
+    "m2": {
+     "amp": [
+      11.900000490298831
+     ],
+     "pha": [
+      102.67958864320538
+     ]
+    },
+    "s2": {
+     "amp": [
+      3.899999980502542
+     ],
+     "pha": [
+      131.62037070483072
+     ]
+    },
+    "n2": {
+     "amp": [
+      2.6000001251571248
+     ],
+     "pha": [
+      83.86958691679544
+     ]
+    },
+    "k2": {
+     "amp": [
+      1.099999976403138
+     ],
+     "pha": [
+      128.6612459332577
+     ]
+    },
+    "k1": {
+     "amp": [
+      1.5999983322351856
+     ],
+     "pha": [
+      91.25706545803114
+     ]
+    },
+    "o1": {
+     "amp": [
+      1.4999999196820448
+     ],
+     "pha": [
+      14.163039605855381
+     ]
+    },
+    "p1": {
+     "amp": [
+      0.49999952874796155
+     ],
+     "pha": [
+      86.21260808492949
+     ]
+    },
+    "q1": {
+     "amp": [
+      0.3999999491572749
+     ],
+     "pha": [
+      -38.3286096489236
+     ]
+    },
+    "mf": {
+     "amp": [
+      0.6999999828601231
+     ],
+     "pha": [
+      -152.38513004289538
+     ]
+    },
+    "mm": {
+     "amp": [
+      0.4999999965558243
+     ],
+     "pha": [
+      -158.40959011294723
+     ]
+    },
+    "ssa": {
+     "amp": [
+      0.49999999999999994
+     ],
+     "pha": [
+      -175.1999969482422
+     ]
+    }
+   },
+   "coastline_sensitivity": 0.0,
+   "h": 666.0
+  }
+ ],
+ "info": {
+  "service": "OTL Provider \u2014 https://otl.teromovigo.com",
+  "created": "2026-12-26 15:31:08 UTC",
+  "quantity": "gravity",
+  "tide_model": "FES2022b",
+  "earth_model": "PREM",
+  "cmc": false,
+  "harmonics": [
+   "m2",
+   "s2",
+   "n2",
+   "k2",
+   "k1",
+   "o1",
+   "p1",
+   "q1",
+   "mf",
+   "mm",
+   "ssa"
+  ],
+  "harmonic_source": {
+   "own": [
+    "m2",
+    "s2",
+    "n2",
+    "k2",
+    "k1",
+    "o1",
+    "p1",
+    "q1",
+    "mf",
+    "mm",
+    "ssa"
+   ]
+  },
+  "amp_units": "nm/s^2 (1 nm/s^2 = 0.1 microGal)",
+  "pha_units": "degrees",
+  "components": [
+   "amp[0]/pha[0]: gravity, positive = gravity increase (gravimeter reading up)"
+  ],
+  "contents": "elastic deformation + Newtonian attraction of the water",
+  "height": "H = h - N (EGM2008), metres above sea level; stations without h: H = 0",
+  "phase_convention": "lag relative to Greenwich, positive lag",
+  "seawater_density": "1030 kg/m\u00b3",
+  "coastline_check": "coastline_sensitivity = largest change (nm/s^2, over the harmonics) when the station moves 50 m N/S/E/W, i.e. for a coastline offset; 'warning' when it exceeds 1 nm/s^2 or when the land/water mask (about 116 m) has water within 150 m of the station",
+  "message": "Don't forget the Bill Evans Trio."
+ },
+ "stations_used": 2,
+ "weekly_quota_remaining": 48364
+}

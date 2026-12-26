@@ -35,15 +35,18 @@ itself, such as the spectral-element model of @metivier2006, are more recent.
 
 earth-tides is a Python package for solid Earth tides. It computes the Love numbers of a
 rotating, flattened, layered, anelastic and self-gravitating Earth, and the displacement of a
-station that follows from them. Three programs are installed with it:
+station that follows from them. Four programs are installed with it:
 
 * `earthtides-love` computes Love numbers for the tidal waves of a catalogue (one per wave group
   by default, or one for every wave) and writes them to a JSON table;
 * `etide` computes the body-tide displacement of a station as a time series, from the tidal
   potential of @tamura1987 and a Love-number table: the IERS model or one written by
   `earthtides-love`. It replaces the solid-tide routine DEHANTTIDEINEL of the IERS Conventions
-  [@petit2010, Sect. 7.1.1] and, like it, includes the permanent tide. It gives the displacement
-  only: no ocean tide loading, gravity, tilt or strain;
+  [@petit2010, Sect. 7.1.1] and, like it, includes the permanent tide. With `--gravity` it gives the
+  body tide of gravity;
+* `otide` computes ocean tide loading of a station (displacement or gravity) as a time series, from
+  the amplitudes and phase lags of the main constituents. It replaces the program HARDISP of the IERS
+  Conventions;
 * `earthtides-examples` copies the worked examples and this manual into a new directory.
 
 The aim of earth-tides is transparency. In a perturbation theory every effect of the flattening
@@ -79,13 +82,15 @@ elastic spheroid, the flattened homogeneous Earth of @greff2005 -- and against i
 spherical Earth described with distorted coordinates. When these agree to many digits, the same
 machinery is right for PREM.
 
-**How to read this manual.** The chapters are of three kinds, and each says at its start which
+**How to read this manual.** The chapters are of four kinds, and each says at its start which
 kind it is:
 
 * *Using the package*: [Installation](#installation), [Conventions](#conventions) (what the Love
-  numbers mean), the last two sections of the [Tutorial](#tutorial) (Love numbers of PREM, a
-  station time series), [The programs](#the-programs), the [API reference](#api-reference) and the
-  [File formats](#file-formats).
+  numbers mean) and the last sections of the [Tutorial](#tutorial) (Love numbers of PREM, a
+  station time series, ocean loading and gravity).
+* *Reference*: [The programs](#the-programs) (every option), the [API reference](#api-reference), the
+  [File formats](#file-formats) and the [Appendix](#appendix) with the formulas. They are part of this
+  manual; there is no separate reference manual.
 * *The method*: [How the solver works](#sec:solver). It opens with three short tutorials, each a
   toy problem small enough to follow by hand; then come the equations of a deforming Earth and an
   overview of the solver module (the big picture), and then the solver step by step.
@@ -93,7 +98,7 @@ kind it is:
   answers, each testing one more part of the method.
 
 A reader who only needs Love numbers or station displacements can read the Installation, the
-Conventions and the last two sections of the Tutorial; a reader who wants to understand or check
+Conventions and the last sections of the Tutorial; a reader who wants to understand or check
 the method reads How the solver works and Examples 1 to 5.
 
 **Further reading.** @agnew2007 is a readable overview of Earth tides: the tidal potential, the
@@ -111,9 +116,9 @@ If you use earth-tides in your research, please cite:
 > Bos, M.S. (2026). Body tides of a flattened, rotating, non-hydrostatic Earth:
 > a transparent numerical model. In preparation for *Physics of the Earth and Planetary Interiors*.
 
-and the software with its version, for example: Bos, M.S. (2026). earth-tides, version 1.1.3
-(software), Zenodo, doi:10.5281/zenodo.24435280 (every version has its own DOI;
-doi:10.5281/zenodo.23280927 stands for all versions and resolves to the latest);
+and the software with its version, for example: Bos, M.S. (2026). earth-tides, version 1.1.4
+(software), Zenodo, doi:10.5281/zenodo.23280927 (this DOI stands for all versions and resolves to the
+latest archived one; archived versions also have their own DOI);
 `earthtides.__version__` and the `metadata` of every Love-number table record the version used.
 
 ## Main features
@@ -134,7 +139,9 @@ doi:10.5281/zenodo.23280927 stands for all versions and resolves to the latest);
   behind it (latitude, direction, surface, normalization, frame, reference gravity) as an option.
 * Station displacements from the 1200 waves of the Tamura potential (degrees 2 to 4), verified
   against the IERS routine DEHANTTIDEINEL [the solid-tide routine of the IERS Conventions software;
-  @petit2010] to 0.1 mm rms.
+  @petit2010] to 0.1 mm rms; the body tide of gravity from the same waves.
+* Ocean tide loading as a time series, displacement or gravity, from BLQ or JSON coefficients, with the
+  small constituents by interpolation of the admittance and with non-linear tides (M4, MS4, ...).
 
 ## License
 
@@ -196,14 +203,15 @@ etide 57.395 11.926 --start 2026-01-01 --days 1 --love love.json
 ```
 
 Chapter [Tutorial](#tutorial) explains the examples in order; Chapter
-[The programs](#the-programs) describes the options of `etide` and `earthtides-love`.
+[The programs](#the-programs) describes the options of `etide`, `otide` and `earthtides-love`.
 
 ## Command-line tools
 
 | program | what it does |
 |---|---|
 | `earthtides-love` | Love numbers per wave group or per wave, all conventions as options, to JSON |
-| `etide` | body-tide displacement of a station (up, north, east) as a time series |
+| `etide` | body tide of a station as a time series: displacement (up, north, east) or gravity |
+| `otide` | ocean tide loading of a station as a time series, from BLQ or JSON coefficients |
 | `earthtides-examples` | copies the examples and this manual to a new directory |
 
 All print their options with `--help`.
@@ -1661,6 +1669,63 @@ nutation (457 days for PREM, 430 for the IERS model) is not the cause: at K$_1$ 
 depend on it. The next section traces it to three choices. A table of your own is used in the same
 way, `--love love.json`, provided it is in the IERS conventions.
 
+## Ocean loading and gravity
+
+The ocean tide presses on the sea floor and moves the land with it. At a coast this ocean tide loading is several centimetres,
+far inland a few millimetres to a centimetre. It takes two steps to compute:
+
+1. a loading service gives the *coefficients*: the amplitude and phase lag of 11 constituents at your station. This is the
+   heavy part, an integral over the ocean tide of the whole world;
+2. `otide` makes the *time series* from them.
+
+The service <https://otl.teromovigo.com> is free after registration by e-mail; it sends a key. With the key in the environment
+variable `OTL_API_KEY`, this asks for the coefficients of Brest, France:
+
+```
+curl -s -X POST https://otl.teromovigo.com/v1/compute/ \
+     -H "Authorization: Bearer $OTL_API_KEY" -H "Content-Type: application/json" \
+     -d '{"stations": [{"name": "BRST", "lat": 48.3805, "lon": -4.4966, "h": 65.8}],
+          "tide_model": "FES2022b", "earth_model": "PREM", "cmc": false,
+          "format": "json"}' > brest.json
+```
+
+Then
+
+```
+otide brest.json --start 2026-01-01 --days 15
+```
+
+prints (coefficients of 26 December 2026)
+
+```
+#     MJD(UTC)       up [m]    north [m]     east [m]
+  61041.000000    -0.026441    -0.006132    -0.007771
+  61041.041667    -0.041721    -0.004019    -0.009168
+  61041.083333    -0.047254    -0.000909    -0.008414
+```
+
+A BLQ file, the older format of loading services, works in the same way: `otide brest.blq`.
+
+The total tidal displacement is the sum of `etide` and `otide`. Two choices must fit your other data. The first is the origin: `"cmc": false`
+gives the movement relative to the centre of mass of the solid Earth, `"cmc": true` relative to that of the Earth with its oceans. Use
+the one of your satellite orbits. The second is the permanent tide, which `etide` includes and which `otide` does not have.
+
+**Gravity.** Add `"quantity": "gravity"` to the request, save the answer as `brest_g.json`, and compute both parts:
+
+```
+etide 48.3805 -4.4966 65.8 --gravity --days 15 > body.txt
+otide brest_g.json --days 15 > ocean.txt
+```
+
+Both are in nm/s² (10 nm/s² = 1 µGal) and positive when gravity increases, as the reading of a gravimeter. To correct a gravity
+reading, subtract both.
+
+![Ocean loading and tidal gravity, 15 days from 1 January 2026, hourly (`docs/manual/make_figures.py`). Top: ocean loading, up, at Brest on the Atlantic coast and at Wettzell, 1300 km inland. Middle: body tide of gravity at Brest. Bottom: ocean loading of gravity at Brest.](figures/loading.png){#fig:loading width=100%}
+
+Figure \ref{fig:loading} shows that the loading at Brest reaches 6 cm, six times that at Wettzell. In gravity it is almost as large as
+the body tide. This is an extreme case: the antenna stands next to the water, where the attraction of the
+nearby sea counts. The service then warns that a shift of the coastline by 50 m changes the value by more than 100 nm/s².
+
 ## What the choices change
 
 *Using the package.* Love numbers are not what a geodesist needs; the displacement of a station
@@ -1707,8 +1772,8 @@ The diurnal rows vanish at the equator and are largest at 45° latitude.
 
 # The programs
 
-*Using the package (reference).* The options of the two programs; their use is shown in the last
-two sections of the Tutorial.
+*Using the package (reference).* The options of the three programs; their use is shown in the last
+sections of the Tutorial.
 
 ## earthtides-love
 
@@ -1739,7 +1804,7 @@ wave group of the default set, all processor cores, output file name built from 
 of degrees 2 to 4 from the 1200 waves of @tamura1987, including the permanent tide (as the IERS
 Conventions require for "conventional tide free" positions; at mid-latitudes it is several
 centimetres, Section [A station time series](#a-station-time-series)). Not included: ocean tide
-loading, atmospheric tides, the pole tide, and gravity, tilt or strain. With the default Love
+loading (see [otide](#otide)), atmospheric tides, the pole tide, and tilt or strain. With the default Love
 numbers `etide` reproduces the IERS routine DEHANTTIDEINEL [@petit2010, Sect. 7.1.1] to 0.1 mm rms
 and can replace it.
 
@@ -1784,10 +1849,63 @@ north and east perpendicular to it.
 **Errors.** `etide` stops with a message if the `--love` table is not an `earthtides-love` table,
 is not in the IERS conventions, or lacks a wave of the Tamura catalogue.
 
+**Gravity.** `etide --gravity LAT LON H` gives the body tide of gravity in nm/s² (10 nm/s² = 1 µGal), positive when
+gravity increases: the attraction of the Moon, Sun and planets along the normal of the ellipsoid, times the gravimetric factors of
+@dehant1999 for an inelastic, non-hydrostatic Earth. The permanent tide is included; subtracting the result from a gravity
+reading gives tide-free gravity. The option `--love` does not apply.
+
+## otide
+
+`otide` turns the ocean tide loading coefficients of a station (amplitude and phase lag of each constituent) into a time series of
+displacement or gravity. It is a successor of the IERS program HARDISP. The coefficients come from a loading service, such as
+<https://otl.teromovigo.com>; `otide` does not compute them.
+
+```
+otide brst.blq --start 2026-01-01 --days 2
+otide stations.json --station BRST --step 600
+```
+
+| option | meaning |
+|---|---|
+| `--station NAME` | the station, when the file has more than one |
+| `--start`, `--days`, `--step` | as for `etide` |
+| `--no-nonlinear` | leave out the non-linear tides (M4, MS4, ...) of the file |
+| `--catalog tamura|hardisp` | the waves: @tamura1987 (default) or the 342 of HARDISP, for comparison |
+| `--quantity displacement|gravity` | for a BLQ file whose header does not tell |
+| `--hardisp-output` | the columns of HARDISP: up, south, west in metres, without the time |
+
+**Method.** The coefficient of a constituent divided by the amplitude of its wave in the tidal potential is its admittance: the
+response of the ocean and the Earth to one unit of tide. The admittance changes slowly with frequency, so the values of the
+11 constituents are interpolated within each band (long-period, diurnal, semidiurnal), and every degree-2 wave of the
+catalogue gets its own amplitude and phase. The modulation of 18.6 years and the small constituents follow without extra
+input. The interpolation is that of HARDISP: a cubic spline in the diurnal and semidiurnal bands, linear for the long
+periods, constant outside the outermost constituents.
+
+**Non-linear tides.** In shallow water the tide distorts itself and makes tides that are not in the potential, such as
+M4 (from M2 with itself) and MS4 (from M2 and S2). They have no admittance. `otide` adds them directly, with the argument and
+the 18.6-year modulation of their parents: the amplitude of M4 varies by 7.5 per cent. BLQ has no place for them; give
+them in JSON. M3 is not a non-linear tide but a small tide of degree 3 in the potential; its admittance is used for all waves of
+degree 3 and order 3.
+
+**JSON.** Either the answer of the service, or a file of your own. Units are `m`, `mm`, `nm/s^2` or `uGal`; phases are lags
+relative to Greenwich in degrees. One value per constituent means up (or gravity), three mean up, south, west:
+
+```json
+{"name": "HARBOUR", "units": "m",
+ "harmonics": {"M2": {"amplitude": 0.0123, "phase": 102.5},
+               "K1": {"amplitude": 0.0045, "phase": 78.1},
+               "M4": {"amplitude": 0.0006, "phase": 10.0}}}
+```
+
+Accepted names: M2 S2 N2 K2 2N2 MU2 NU2 L2 LA2 T2 R2 EPS2; K1 O1 P1 Q1 J1 OO1 2Q1 SIG1 RHO1; MF MM SSA MTM MSQM; M3; and the
+non-linear M4 MN4 MS4 MK4 N4 S4 SN4 SK4 M6 2MN6 2MS6 2SM6 MSN6 S6 M8 3MS8 MK3 MO3 SK3 SO3 2MK3 MSF MKS2.
+
+**Output.** Modified Julian date (UTC) with up, north, east in metres, or gravity in nm/s², positive when gravity increases.
+
 # API reference
 
 *Using the package (reference).* The command-line programs cover the common tasks. The modules can also be used from Python;
-this chapter lists the public classes and functions of the first release. Units are SI unless
+this chapter lists the public classes and functions. Units are SI unless
 stated otherwise (frequencies of tidal waves in cycles per day).
 
 ## earthtides.model
@@ -1939,6 +2057,7 @@ print(love.parameters(S, r, opts))                         # h0 = 0.60243, h2 = 
 | `Tamura()` | the 1200 waves: `n`, `m`, `dood` (Doodson multipliers), `phase`, `A`, `dA`, `f_cpd` |
 | `LoveModel(cat, source='iers')` | Love numbers per wave from `'iers'`, `'mhb'`, `'ddw'`, `'prem'`, `'prem-allwaves'`, `'prem-hydrostatic'`, `'prem-allwaves-hydrostatic'` or a JSON table |
 | `displacement(mjd, lat, lon, h=0.0, love='iers', degrees=(2, 3, 4))` | up, north, east displacement (m) at UTC MJD (array) for a station at geodetic latitude and east longitude (degrees) |
+| `gravity(mjd, lat, lon, h=0.0, factors='ddw')` | body tide of gravity (nm/s²), positive when gravity increases; `factors='rigid'`: a rigid Earth |
 | `angles(mjd, lon)` | Tamura's astronomical angles |
 | `main()` | the command `etide` |
 
@@ -1947,6 +2066,22 @@ import numpy as np
 from earthtides import etide
 mjd = 61041.0 + np.arange(0, 2, 1 / 24)                   # 2026-01-01, two days hourly
 up, north, east = etide.displacement(mjd, 57.395, 11.926, love='prem')
+```
+
+## earthtides.otide
+
+| object | purpose |
+|---|---|
+| `read_loading(source, station=None)` | the `Loading` of one station from a BLQ or JSON file, their text, or a dict |
+| `loading(mjd, load, nonlinear=True, catalog='tamura')` | time series, array (components, epochs), at UTC MJD |
+| `Loading` | `coef` {constituent: $a\,e^{-ig}$ per component}, `components`, `unit`, `quantity` |
+
+```python
+from earthtides import otide
+load = otide.read_loading({'units': 'nm/s^2', 'harmonics': {'M2': {'amplitude': 9.1, 'phase': 63.0},
+                                                             'O1': {'amplitude': 2.0, 'phase': 170.0}}})
+g_ocean = otide.loading(mjd, load)[0]                       # nm/s^2
+g_body = etide.gravity(mjd, 57.395, 11.926, 40.0)           # nm/s^2
 ```
 
 ## Recipes
@@ -2296,7 +2431,7 @@ studies of the Love numbers themselves:
  "format_version": 1,
  "metadata": {
   "package": "earth-tides",
-  "version": "1.1.3",
+  "version": "1.1.4",
   "created": "2026-11-21T18:21:41+00:00",
   "model_file": "PREM.dat",
   "model_sha256": "8816a5244429ba2d683440bf1a82ee7b8add42811693be5007a9b4afd298dfa0",
@@ -2758,3 +2893,41 @@ with Tamura's Doodson-normalized functions $P_{nm}/\gamma_{nm}$, the mass ratio
 $M_\text{Moon}/M=0.012300034$, the lunar parallax $\pi_\text{Moon}=3422.448''$ and $R=6378137$ m, the
 equatorial radius of Tamura's catalogue (GRS80; $R_e=6378136.6$ m of the IERS is used in $W_{nm}$)
 (`etide.F_nm`, `W_functions`).
+
+## The synthesis of otide
+
+A constituent $c$ with amplitude $a_c$ and Greenwich phase lag $g_c$ has the admittance $Z_c=a_c\,e^{-\mathrm ig_c}/|A_c|$, with $A_c$ its
+amplitude in the catalogue of @tamura1987 (and the sign that takes Tamura's argument to the Greenwich argument of the band). In each
+band of degree 2 the real and imaginary parts of $Z$ are interpolated in frequency, and the loading is
+
+$$u(t)=\sum_kA_k(t)\,\mathrm{Re}\big[Z(f_k)\,e^{\mathrm i\chi_k(t)}\big]
+      +\sum_{q}\mathrm{Re}\big[a_q\,e^{-\mathrm ig_q}\,N_q(t)\big].$$
+
+The interpolation is a cubic spline; the slopes at its two ends are those of the parabola through the three outermost constituents, as in
+HARDISP. The frequencies 2N$_2$, J$_1$ and M$_{tm}$ extend their band when they are given; other small constituents (NU$_2$, MU$_2$, ...) set the
+admittance of their own waves. The permanent tide is left out.
+
+The second sum holds the non-linear tides. $N_q$ is a product over the parents $c$ of $q$, each taken $n_c$ times:
+
+$$N_q(t)=\prod_c\Big(\sum_{k\in c}\frac{A_k(t)}{|A_c|}\,e^{\mathrm i\chi_k(t)}\Big)^{n_c},$$
+
+where $k\in c$ are the waves that differ from $c$ only in the multiplier of the lunar node $N'$. A negative $n_c$ means the complex
+conjugate (MS$_f$ is S$_2$ minus M$_2$). A given MS$_f$ or MKS$_2$ replaces the interpolated waves at its frequency.
+
+The argument of M$_3$ contains a constant of 180°, because its amplitude in the potential is negative.
+
+**Checks** (`tests/test_otide.py`). With the 342 waves of HARDISP: its output within its last printed digits (0.001 mm). With the waves of
+Tamura: within 0.05 mm of HARDISP at a station with 17 mm (rms) of loading. Arguments and nodal modulation of M$_3$ and 22 non-linear tides:
+those of the program pyfes, within 0.008 of the amplitude over 19 years.
+
+## Body tide of gravity
+
+`etide.gravity` takes the derivative of the potential along the normal of the ellipsoid. With $\alpha$ the angle between the normal and the
+geocentric radius, $r$ the distance to the centre of the Earth and $R$ the radius of Tamura's catalogue,
+
+$$g=-\sum_k\delta_k\,C_T\Big(\frac rR\Big)^{n-1}\Big[n\cos\alpha\,\frac{P_{nm}}{\gamma_{nm}}
+     +\sin\alpha\,\frac{d}{d\varphi}\frac{P_{nm}}{\gamma_{nm}}\Big]\,A_k\cos\chi_k ,$$
+
+with $\delta_k$ the gravimetric factors of @dehant1999 for an inelastic, non-hydrostatic Earth, including their dependence on latitude; degree 4
+uses 1.038. For a rigid Earth ($\delta_k=1$) the series agrees with the attraction of the Moon and the Sun from an ephemeris within
+0.5 nm/s² (`tests/test_otide.py`).

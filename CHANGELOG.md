@@ -1,5 +1,24 @@
 # Changelog of earth-tides
 
+## 1.1.4 (in preparation, 2026-12-26)
+
+**Ocean loading time series.** New program `otide` and module `earthtides.otide`, a successor of the IERS program HARDISP:
+displacement or gravity from amplitudes and phase lags in a BLQ or JSON file (for example of otl.teromovigo.com), with the Tamura
+(1987) potential and an admittance interpolated in frequency. M3 and the non-linear tides (M4, MS4, MN4, M6, ...) of a JSON file
+are included, with their 18.6-year modulation; `--no-nonlinear` leaves the non-linear ones out. `--catalog hardisp` uses the 342 waves of HARDISP and
+reproduces its output to 0.001 mm.
+
+**Body tide of gravity.** `etide.gravity()` and `etide --gravity`: Tamura waves with the gravimetric factors of
+Dehant et al. (1999), or a rigid Earth.
+
+**Manual.** New tutorial section on ocean loading and gravity, the program `otide`, and the formulas in the appendix.
+The manual stays version 1.1.
+
+**Speed.** `etide.displacement()` sums the waves as one matrix product per block of epochs: about three times faster with all
+waves, the same result to 1e-12.
+
+**Unchanged.** The Love numbers, their tables, the solver and the scripts of the paper are those of 1.1.3.
+
 ## 1.1.3 (2026-11-22, with the manual version 1.1)
 
 **Reproduction package.** New jobs in `paper_scripts/run_all.py` for the scripts behind the numbers added to

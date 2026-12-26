@@ -321,6 +321,40 @@ def onsala_figure():
           np.abs(d).max(axis=1), 'rms', np.sqrt((d**2).mean(axis=1)))
 
 
+def loading_figure():
+    """Brest and Wettzell, 15 days hourly from 2026-01-01: ocean loading up (otide) and gravity at Brest, body tide
+    (etide.gravity) and ocean loading (otide). Coefficients: tests/golden/otide (answers of otl.teromovigo.com, FES2022b, PREM)."""
+    import sys
+    sys.path.insert(0, str(PKG.parent))
+    from earthtides import etide, otide
+    plt = _plt()
+    gold = HERE.parents[1] / 'tests' / 'golden' / 'otide'
+    mjd = etide.mjd_series('2026-01-01', 15, 3600)
+    t = mjd - mjd[0]
+    fig, axs = plt.subplots(3, 1, figsize=(7.2, 5.6), sharex=True)
+    for name, col, ls in (('BRST', OI_BLUE, '-'), ('WTZR', OI_ORANGE, '-')):
+        u = 1000 * otide.loading(mjd, otide.read_loading(gold / 'service_displacement.json', name))[0]
+        axs[0].plot(t, u, color=col, lw=0.9, ls=ls, label={'BRST': 'Brest', 'WTZR': 'Wettzell'}[name])
+        print(name, 'loading up, mm:', u.min(), u.max())
+    axs[0].set_ylabel('loading, up [mm]')
+    axs[0].legend(fontsize=8, frameon=False, ncol=2, loc='upper right')
+    q = otide.read_loading(gold / 'service_gravity.json', 'BRST')
+    body, sea = etide.gravity(mjd, q.lat, q.lon, 65.8), otide.loading(mjd, q)[0]
+    print('Brest gravity, nm/s^2: body', body.min(), body.max(), 'loading', sea.min(), sea.max())
+    axs[1].plot(t, body, color=OI_GREEN, lw=0.9)
+    axs[1].set_ylabel('body tide\n[nm/s$^2$]')
+    axs[2].plot(t, sea, color=OI_BLUE, lw=0.9)
+    axs[2].set_ylabel('ocean loading\n[nm/s$^2$]')
+    axs[2].set_xlabel('days since 2026-01-01 00:00 UTC')
+    axs[2].set_xlim(0, 15)
+    for ax in axs:
+        ax.axhline(0, color=DARK, lw=0.4)
+        ax.grid(True, lw=0.3)
+    fig.align_ylabels(axs)
+    fig.tight_layout()
+    fig.savefig(HERE / 'figures' / 'loading.png', dpi=200)
+
+
 def cheb_tutorial_solve(N):
     """u'' = exp(4x) on [-1, 1], u(+-1) = 0 by Chebyshev collocation (Trefethen 2000, Program 13):
     N - 2 interior Gauss-Lobatto rows of the equation, two boundary rows. Returns the amplitudes
@@ -640,6 +674,7 @@ if __name__ == '__main__':
     jet_tutorial_figure()
     parcel_figure()
     onsala_figure()
+    loading_figure()
     callgraph_figure()
     matrix_figure()
     drum_figure()

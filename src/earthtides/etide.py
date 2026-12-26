@@ -306,10 +306,166 @@ class LoveModel:
 
 
 # ---------------------------------------------------------------------------- synthesis
+_BLOCK = 4096          # epochs per block of displacement(): bounds the (waves x epochs) arrays (~40 MB)
+
+
+def _station_weights(cat, L, phi, degrees):
+    """Complex weights (3, nw) such that (up, north, east) = Re[w @ E], E = A exp(i chi) per wave.
+
+    Every term of displacement_reference() is Re[c * sum_w a_w E_w] with c a station factor (latitude only):
+    c a_w is folded into one weight per wave and component."""
+    w = np.zeros((3, len(cat.n)), complex)
+    sp, cp = np.sin(phi), np.cos(phi)
+    P2 = 1.5 * sp**2 - 0.5
+    for n in degrees:
+        for m in range(n + 1):
+            s = (cat.n == n) & (cat.m == m)
+            if not s.any():
+                continue
+            W, dW = W_functions(n, m, phi)
+            hh = L.h0[s] + L.h2[s] * P2
+            ll = L.l0[s] + L.l2[s] * P2
+            w[0, s] += hh * W
+            w[1, s] += ll * dW
+            w[2, s] += 1j * m * ll * W / cp
+            if n == 2 and m > 0:                 # l(1) terms (TN36 eqs. 7.12, 7.13)
+                kappa = {1: 2 / 3, 2: 1 / 3}[m]
+                Wn = CV * RE / (GE / RE**2) * kappa
+                N1 = {1: -3 * sp**2, 2: -6 * sp * cp}[m]
+                E1 = {1: -3j * sp * np.cos(2 * phi), 2: 6j * cp * sp**2}[m]
+                w[1, s] += L.l1[s] * N1 * Wn
+                w[2, s] += L.l1[s] * E1 * Wn
+            if n == 2 and m < 2:                 # h', l' and the zonal l(1) (Online Resource 1, Sect. S8)
+                c = W_functions(2, m, 0.5)[0] / {0: 1.5 * np.sin(0.5)**2 - 0.5,
+                                                 1: np.sqrt(3) * np.sin(0.5) * np.cos(0.5)}[m]
+                if m == 0:
+                    w[0, s] += c * L.hp[s] * np.sqrt(4 * np.pi / 5)
+                    w[2, s] += 1j * (-3 * c * L.l1[s] * sp**2 * cp + np.sqrt(4 * np.pi / 5) * c * L.lp[s] * cp)
+                else:
+                    w[1, s] += c * L.lp[s] * np.sqrt(8 * np.pi / 5)
+                    w[2, s] += -1j * c * L.lp[s] * np.sqrt(8 * np.pi / 5) * sp
+    return w
+
+
 def displacement(mjd, lat, lon, h=0.0, love='iers', degrees=(2, 3, 4), cat=None):
     """Radial (up), north and east displacement [m] at UTC MJD (array) for a station at geodetic
     latitude lat, east longitude lon [deg] and height h [m]; components along the geocentric
-    radius and its perpendiculars."""
+    radius and its perpendiculars.
+
+    The weighted sums over the waves are one matrix product per block of epochs, and waves whose weights
+    are all zero (e.g. Love numbers set to zero) are skipped (2026-12-11; full catalogue 3x faster than
+    displacement_reference, the original loop, which tests/test_etide.py compares to 1e-12)."""
+    cat = cat or Tamura()
+    L = love if isinstance(love, LoveModel) else LoveModel(cat, love)
+    phi, _ = geocentric(lat, h)
+    w = _station_weights(cat, L, phi, degrees)
+    keep = np.any(w != 0, axis=0)
+    w, dood, ph, A, dA = w[:, keep], cat.dood[keep], cat.phase[keep], cat.A[keep], cat.dA[keep]
+    # Re[w (A + Td dA) e^{i chi}] = (Re(w) A) cos - (Im(w) A) sin + Td [(Re(w) dA) cos - (Im(w) dA) sin]:
+    # the amplitude is folded into the weights (Td depends on time only)
+    W0 = np.hstack([w.real * A, -w.imag * A])                           # (3, 2 nw), against [cos; sin]
+    W1 = np.hstack([w.real * dA, -w.imag * dA])
+    mjd = np.atleast_1d(np.asarray(mjd, float))
+    out = np.zeros((3, len(mjd)))
+    for b in range(0, len(mjd), _BLOCK):
+        f, Td = angles(mjd[b:b + _BLOCK], lon)
+        chi = RAD * (dood @ f + 90.0 * ph[:, None])                      # (nw, nt)
+        cs = np.concatenate([np.cos(chi), np.sin(chi)])                  # (2 nw, nt)
+        out[:, b:b + _BLOCK] = W0 @ cs + Td * (W1 @ cs)
+    return out[0], out[1], out[2]
+
+
+# ---------------------------------------------------------------------------- gravity
+def _ddw_delta(n, m, f_cpd, phi):
+    """Gravimetric factor of Dehant, Defraigne & Wahr (1999), inelastic non-hydrostatic Earth, for waves of degree n and
+    order m [frequencies, cycles per day], at geocentric latitude phi [rad]."""
+    s2 = np.sin(phi)**2
+    one = np.ones(np.shape(f_cpd))
+    if (n, m) == (2, 0):                    # the terms of degree 0 and 4 over P2: written without the division by P2 in
+        return 1.15534 * one                # gravity(), which adds them separately
+    if (n, m) == (2, 1):
+        x = -np.asarray(f_cpd) / 1.0027379
+        c = x + 0.9269978
+        d0 = 1.152794 + c * (-0.0031152 / (0.0024865 - x) - 0.00060807 / (-1.0021832 - x)
+                             + 0.45246 / (-27.2010192 - x) + 0.41622 / (26.4068484 - x))
+        dp = 0.000043739 + c * (-0.000025089 / (0.0024865 - x) - 0.000019410 / (-1.0021832 - x)
+                                + 0.00018507 / (-27.2010192 - x) + 0.00017260 / (26.4068484 - x))
+        return d0 + dp * np.sqrt(3) * (7 * s2 - 3) / (2 * np.sqrt(2))
+    if (n, m) == (2, 2):
+        return (1.16030 + 0.00007 * np.sqrt(3) * (7 * s2 - 1) / 2) * one
+    if (n, m) == (3, 0) or (n, m) == (3, 1):
+        return {0: 1.06970, 1: 1.06972}[m] * one
+    if (n, m) == (3, 2):
+        return (1.07075 + 0.00007 * np.sqrt(11) * (3 * s2 - 1) / 2) * one
+    if (n, m) == (3, 3):
+        return (1.07235 + 0.00005 * np.sqrt(11) * (9 * s2 - 1) / 4) * one
+    return 1.038 * one                      # degree 4
+
+
+def _ddw_extra(n, m, phi):
+    """delta F_nm - (constant part) F_nm for (2, 0), (3, 0), (3, 1): the terms f+ and f- of DDW (1999), which have the function
+    of the wave in the denominator, multiplied by it (finite where the function vanishes)."""
+    s, c = np.sin(phi), np.cos(phi)
+    s2, s4 = s**2, s**4
+    if (n, m) == (2, 0):                    # F = (1 - 3 s^2) / 2
+        return -0.5 * (0.00009 * 3 * (3 - 30 * s2 + 35 * s4) / (4 * np.sqrt(5)) - 0.00122 * 2 / np.sqrt(5))
+    if (n, m) == (3, 0):                    # F = s (3 - 5 s^2) / gamma
+        return -s / _GAMMA[(3, 0)] * (0.00008 * np.sqrt(11) * (15 - 70 * s2 + 63 * s4) / (4 * np.sqrt(7))
+                                      - 0.00546 * 2 * np.sqrt(3) / np.sqrt(7))
+    if (n, m) == (3, 1):                    # F = c (1 - 5 s^2) / gamma
+        return -c / _GAMMA[(3, 1)] * (0.00008 * np.sqrt(55) * (1 - 14 * s2 + 21 * s4) / (2 * np.sqrt(14))
+                                      - 0.00308 * 2 * np.sqrt(2) / np.sqrt(7))
+    return 0.0
+
+
+def gravity(mjd, lat, lon, h=0.0, factors='ddw', degrees=(2, 3, 4), cat=None, permanent=True):
+    """Body tide of gravity [nm/s^2] at UTC MJD (array), positive = gravity increases (as the reading of a gravimeter;
+    10 nm/s^2 = 1 microgal), for geodetic latitude lat, east longitude lon [deg] and ellipsoidal height h [m].
+
+    The tidal attraction of the Tamura (1987) waves along the normal of the ellipsoid, times the gravimetric factors of Dehant,
+    Defraigne & Wahr (1999) ('ddw'), or 1 for a rigid Earth ('rigid'). permanent: include the permanent tide (then
+    subtracting the result gives tide-free gravity)."""
+    if factors not in ('ddw', 'rigid'):
+        raise ValueError("factors: 'ddw' or 'rigid'")
+    cat = cat or Tamura()
+    phi, r = geocentric(lat, h)
+    alpha = lat * RAD - phi
+    ca, sa = np.cos(alpha), np.sin(alpha)
+    w = np.zeros(len(cat.n))
+    d = 1e-5
+    for n in degrees:
+        k = CV * (r / RE_T)**(n - 1)
+        for m in range(n + 1):
+            s = (cat.n == n) & (cat.m == m)
+            F = F_nm(n, m, phi)
+            dF = (F_nm(n, m, phi + d) - F_nm(n, m, phi - d)) / (2 * d)
+            G = k * (ca * n * F + sa * dF)
+            if factors == 'ddw':
+                G = _ddw_delta(n, m, cat.f_cpd[s], phi) * G + k * ca * n * _ddw_extra(n, m, phi)
+            w[s] = -1e9 * G                                      # the potential pulls upward: gravity decreases
+    if not permanent:
+        w[np.abs(cat.f_cpd) < 1e-9] = 0.0
+    keep = w != 0
+    w, dood, ph, A, dA = w[keep], cat.dood[keep], cat.phase[keep], cat.A[keep], cat.dA[keep]
+    mjd = np.atleast_1d(np.asarray(mjd, float))
+    out = np.zeros(len(mjd))
+    for b in range(0, len(mjd), _BLOCK):
+        f, Td = angles(mjd[b:b + _BLOCK], lon)
+        cs = np.cos(RAD * (dood @ f + 90.0 * ph[:, None]))
+        out[b:b + _BLOCK] = (w * A) @ cs + Td * ((w * dA) @ cs)
+    return out
+
+
+def mjd_series(start, days, step):
+    """UTC MJD of a series: start (ISO date or date and time), length [days], sampling [s]."""
+    t0 = datetime.fromisoformat(start).replace(tzinfo=timezone.utc)
+    mjd0 = (t0 - datetime(1858, 11, 17, tzinfo=timezone.utc)).total_seconds() / 86400.0
+    return mjd0 + np.arange(0, days * 86400.0, step) / 86400.0
+
+
+def displacement_reference(mjd, lat, lon, h=0.0, love='iers', degrees=(2, 3, 4), cat=None):
+    """The original synthesis, wave sums per (n, m) on the full complex (waves x epochs) array; kept as the
+    reference of displacement() (tests/test_etide.py)."""
     cat = cat or Tamura()
     L = love if isinstance(love, LoveModel) else LoveModel(cat, love)
     phi, _ = geocentric(lat, h)
@@ -373,10 +529,16 @@ def main():
     p.add_argument('--love', default='iers',
                    help="iers (default), mhb, ddw, prem, prem-allwaves (FCN at the observed 431.4 sd), "
                         "prem-hydrostatic, prem-allwaves-hydrostatic, or a JSON table of earthtides-love")
+    p.add_argument('--gravity', action='store_true',
+                   help='body tide of gravity [nm/s^2], positive = increase, with the factors of Dehant et al. (1999); '
+                        'the height counts, --love is not used')
     a = p.parse_args()
-    t0 = datetime.fromisoformat(a.start).replace(tzinfo=timezone.utc)
-    mjd0 = (t0 - datetime(1858, 11, 17, tzinfo=timezone.utc)).total_seconds() / 86400.0
-    mjd = mjd0 + np.arange(0, a.days * 86400.0, a.step) / 86400.0
+    mjd = mjd_series(a.start, a.days, a.step)
+    if a.gravity:
+        print('#     MJD(UTC) gravity [nm/s^2]')
+        for t, g in zip(mjd, gravity(mjd, a.lat, a.lon, a.h)):
+            print(f'{t:14.6f} {g:16.3f}')
+        return
     ur, un, ue = displacement(mjd, a.lat, a.lon, a.h, a.love)
     print('#     MJD(UTC)      up [m]      north [m]     east [m]')
     for row in zip(mjd, ur, un, ue):

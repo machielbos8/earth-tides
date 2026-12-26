@@ -33,7 +33,7 @@ e.g. `earthtides-examples my_dir`). If the command is not found, step 1 did not 
 successfully: read its error messages.
 
 Open `earthtides_manual_v1.1.pdf` first. It explains the conventions of tidal Love numbers, how
-the solver works, the two programs and every example.
+the solver works, the programs and every example.
 
 **Step 3: compute something.** The body tide at Onsala for one day, hourly, with the Love numbers
 of the IERS Conventions (columns: MJD, up, north, east in metres):
@@ -71,7 +71,8 @@ python swing.py
 
 | Name | Description |
 |:--- |:--- |
-| `etide` | Body-tide displacement of a station (up, north, east) from the Tamura (1987) tidal potential, with the IERS Love numbers or a table of `earthtides-love` |
+| `etide` | Body tide of a station from the Tamura (1987) tidal potential: displacement (up, north, east) with the IERS Love numbers or a table of `earthtides-love`, or gravity (`--gravity`) |
+| `otide` | Ocean tide loading of a station as a time series, displacement or gravity, from BLQ or JSON coefficients (for example of [otl.teromovigo.com](https://otl.teromovigo.com)); a successor of the IERS program HARDISP, with M3 and non-linear tides |
 | `earthtides-love` | Love numbers per wave group (default) or per wave, every convention as an option, written to a JSON table |
 | `earthtides-examples` | Copy the examples and the manual to a new directory |
 
@@ -102,7 +103,8 @@ solution), a spherical Earth on a distorted mesh (round-off), an exact homogeneo
 rest and rotating (round-off), the analytical flattened Earth of Greff-Lefftz et al. (2005)
 (5e-6), Hough's free core nutation (2e-4) and its Ekman damping, the first-order equations of
 Smith (1974), the conservation of angular momentum (5e-9 of the tidal torque on the level
-figure), and elastic hydrostatic PREM against Dehant, Defraigne & Wahr (1999) (1e-5 at M2). `etide` reproduces the IERS routine DEHANTTIDEINEL to 0.1 mm rms.
+figure), and elastic hydrostatic PREM against Dehant, Defraigne & Wahr (1999) (1e-5 at M2). `etide` reproduces the IERS routine DEHANTTIDEINEL to 0.1 mm rms, and `otide` the IERS program HARDISP to 0.001 mm
+with the same waves.
 
 ## Reference
 

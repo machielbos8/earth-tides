@@ -1,0 +1,67 @@
+$$ Ocean loading gravity
+$$
+$$ OTL Provider (https://otl.teromovigo.com)
+$$ Created by Bos and Scherneck
+$$ 2026-12-26 15:31:08 UTC
+$$
+$$ "A Fleetwood Mac song a day keeps the doctor away."
+$$
+$$ COLUMN ORDER:  M2  S2  N2  K2  K1  O1  P1  Q1  MF  MM SSA
+$$
+$$ ROW ORDER:
+$$ AMPLITUDES (nm/s^2)
+$$   GRAVITY
+$$   (zero, tilt not computed)
+$$   (zero, tilt not computed)
+$$ PHASES (degrees)
+$$   GRAVITY
+$$   (zero)
+$$   (zero)
+$$
+$$ Gravity is defined positive for an increase of gravity (gravimeter reading up):
+$$ elastic deformation plus Newtonian attraction of the water.
+$$ 1 nm/s^2 = 0.1 microGal.
+$$ The phase lag is relative to Greenwich and lags positive. The PREM
+$$ Green's function is used.
+$$
+$$ Station height above sea level H = h - N (ellipsoidal height minus the EGM2008
+$$ geoid); stations without h are taken at sea level (H = 0).
+$$
+$$ CMC:  NO (does not apply to gravity)
+$$
+$$ A constant seawater density of 1030 kg/m^3 is used.
+$$
+$$ Coastline check: each value is recomputed with the station moved 50 m north,
+$$ south, east and west (a coastline offset). A WARNING line follows the station
+$$ line when the value then changes by more than 1 nm/s^2, or when the land/water
+$$ mask (about 116 m) has water within 150 m of the station. Such values are
+$$ limited by the coastline, piers, drying flats and the local tide.
+$$
+$$ FES2022b: m2 s2 n2 k2 k1 o1
+$$ FES2022b: p1 q1 Mf Mm Ssa
+$$
+$$ END HEADER
+$$
+  BRST
+$$ FES2022b ID:2026-12-26 15:31:08
+$$ Computed using compute_otl_fft via REST API
+$$ BRST                    GRAV       lon/lat:  -4.4966   48.3805    65.800  H:   14.248
+$$ WARNING: coastline-limited; 50 m shift changes the value by up to 136.67 nm/s^2; water in the mask within 150 m
+  841.66 307.92 167.09  84.60  27.46  25.67   8.61   8.41   4.74   2.99   3.05
+    0.00   0.00   0.00   0.00   0.00   0.00   0.00   0.00   0.00   0.00   0.00
+    0.00   0.00   0.00   0.00   0.00   0.00   0.00   0.00   0.00   0.00   0.00
+   102.5  140.5   84.1  138.1   78.1  -30.0   72.2  -78.1 -167.7 -166.9 -177.7
+     0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0
+     0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0
+$$
+  WTZR
+$$ FES2022b ID:2026-12-26 15:31:08
+$$ Computed using compute_otl_fft via REST API
+$$ WTZR                    GRAV       lon/lat:  12.8789   49.1442   666.000  H:  619.175
+   11.90   3.90   2.60   1.10   1.60   1.50   0.50   0.40   0.70   0.50   0.50
+    0.00   0.00   0.00   0.00   0.00   0.00   0.00   0.00   0.00   0.00   0.00
+    0.00   0.00   0.00   0.00   0.00   0.00   0.00   0.00   0.00   0.00   0.00
+   102.7  131.6   83.9  128.7   91.3   14.2   86.2  -38.3 -152.4 -158.4 -175.2
+     0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0
+     0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0
+$$ END TABLE
